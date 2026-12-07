@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="120dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+
+    <!-- Outer Circular Ring -->
+    <path
+        android:strokeColor="#1E4D2B"
+        android:strokeWidth="3.5"
+        android:strokeLineCap="round"
+        android:pathData="M30,55 A32,32 0 1,1 90,55" />
+
+    <!-- Golden Sun Core in Top Right -->
+    <path
+        android:fillColor="#F59E0B"
+        android:pathData="M76,32 A8,8 0 1,0 76,48 A8,8 0 1,0 76,32 Z" />
+
+    <!-- Sun Rays -->
+    <path
+        android:strokeColor="#FBBF24"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:pathData="M76,28 L76,24 M86,36 L90,34 M88,46 L92,48 M80,52 L83,56 M68,32 L65,28" />
+
+    <!-- Center Leaves (3 Leaves) -->
+    <!-- Left Leaf -->
+    <path
+        android:fillColor="#22C55E"
+        android:pathData="M60,55 C44,52 32,38 42,26 C54,24 60,42 60,55 Z" />
+
+    <!-- Center Leaf -->
+    <path
+        android:fillColor="#15803D"
+        android:pathData="M60,58 C52,42 50,22 62,14 C70,20 66,42 60,58 Z" />
+
+    <!-- Right Leaf -->
+    <path
+        android:fillColor="#166534"
+        android:pathData="M60,55 C74,48 84,32 72,22 C60,24 60,42 60,55 Z" />
+
+    <!-- Leaf Highlights -->
+    <path
+        android:strokeColor="#86EFAC"
+        android:strokeWidth="1.5"
+        android:strokeLineCap="round"
+        android:pathData="M60,46 Q64,32 68,22" />
+
+    <!-- Layered Green Fields (Base Arcs) -->
+    <!-- Dark Green Field Layer -->
+    <path
+        android:fillColor="#14532D"
+        android:pathData="M24,56 Q60,48 96,56 Q60,78 24,56 Z" />
+
+    <!-- Medium Green Field Layer -->
+    <path
+        android:fillColor="#15803D"
+        android:pathData="M28,62 Q60,56 92,62 Q60,82 28,62 Z" />
+
+    <!-- Bright Green Field Layer -->
+    <path
+        android:fillColor="#22C55E"
+        android:pathData="M34,68 Q60,62 86,68 Q60,86 34,68 Z" />
+
+    <!-- "Mlimi365" Typography Below Emblem -->
+    <!-- Mlimi in Forest Green (#14532D), 365 in Leaf Green (#22C55E) -->
+    <path
+        android:fillColor="#14532D"
+        android:pathData="M18,98 L18,110 L22,110 L22,102 L26,110 L28,110 L32,102 L32,110 L36,110 L36,98 L31,98 L27,105 L23,98 Z" />
+
+    <path
+        android:fillColor="#14532D"
+        android:pathData="M38,98 L42,98 L42,110 L38,110 Z" />
+
+    <path
+        android:fillColor="#14532D"
+        android:pathData="M45,102 L49,102 L49,110 L45,110 Z" />
+    <path
+        android:fillColor="#22C55E"
+        android:pathData="M47,97 C45,95 47,93 49,94 C50,96 48,98 47,97 Z" />
+
+    <path
+        android:fillColor="#14532D"
+        android:pathData="M52,102 L55,102 L55,104 C56,102 58,102 60,102 C62,102 63,103 63,105 L63,110 L60,110 L60,106 C60,104 59,104 58,104 C57,104 56,105 56,106 L56,110 L52,110 Z" />
+
+    <path
+        android:fillColor="#14532D"
+        android:pathData="M66,102 L70,102 L70,110 L66,110 Z" />
+    <path
+        android:fillColor="#22C55E"
+        android:pathData="M68,98 C66,96 68,94 70,95 C71,97 69,99 68,98 Z" />
+
+    <path
+        android:fillColor="#22C55E"
+        android:pathData="M73,98 L83,98 L83,102 L78,102 L81,104 C83,105 84,107 83,109 C82,111 79,111 73,110 L73,106 C77,106 78,106 78,105 C78,104 77,104 74,104 Z" />
+
+    <path
+        android:fillColor="#22C55E"
+        android:pathData="M86,98 L95,98 L89,104 C92,104 95,105 95,108 C95,111 91,111 86,110 L86,98 M90,106 C88,106 88,108 90,108 C91,108 91,106 90,106 Z" />
+
+    <path
+        android:fillColor="#22C55E"
+        android:pathData="M98,98 L107,98 L107,101 L101,101 L101,104 C103,104 107,104 107,108 C107,111 103,111 98,110 L98,106 C102,106 103,106 103,105 C103,104 102,104 98,104 Z" />
+
+</vector>

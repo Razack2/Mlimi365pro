@@ -44,11 +44,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.mlimi365.model.OfflineFarmingRepository
+import com.example.mlimi365.utils.LanguageManager
 
 private val HomeGreen = Color(0xFF205338)
 private val DarkText = Color(0xFF111827)
@@ -63,6 +65,7 @@ fun SearchScreen(
     onReminderClick: () -> Unit = {},
     onCropClick: (String) -> Unit = {}
 ) {
+    val context = LocalContext.current
     var searchQuery by remember { mutableStateOf("") }
     val allCrops = remember { OfflineFarmingRepository.crops }
     val popularSearches = remember { listOf("Maize", "Beans", "Groundnuts", "Tomatoes", "Cabbage", "Carrots") }
@@ -110,7 +113,7 @@ fun SearchScreen(
                 Spacer(modifier = Modifier.width(4.dp))
 
                 Text(
-                    text = "Search Crops",
+                    text = LanguageManager.getSearchHeaderTitle(context),
                     fontSize = 22.sp,
                     fontWeight = FontWeight.ExtraBold,
                     color = DarkText
@@ -126,7 +129,7 @@ fun SearchScreen(
                 textStyle = TextStyle(color = DarkText, fontSize = 15.sp),
                 placeholder = {
                     Text(
-                        text = "Search for a crop...",
+                        text = LanguageManager.getSearchPlaceholder(context),
                         color = MutedText,
                         fontSize = 14.sp
                     )
@@ -164,7 +167,7 @@ fun SearchScreen(
                 item {
                     Column {
                         Text(
-                            text = "Popular Searches",
+                            text = LanguageManager.getPopularSearchesTitle(context),
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Bold,
                             color = DarkText
@@ -186,7 +189,7 @@ fun SearchScreen(
                                         .padding(horizontal = 16.dp, vertical = 10.dp)
                                 ) {
                                     Text(
-                                        text = tag,
+                                        text = LanguageManager.getLocalizedCropName(context, tag),
                                         fontSize = 13.sp,
                                         fontWeight = FontWeight.Medium,
                                         color = Color(0xFF334155)
@@ -202,7 +205,7 @@ fun SearchScreen(
                     Column {
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            text = "Recent",
+                            text = LanguageManager.getRecentTitle(context),
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Bold,
                             color = DarkText
@@ -236,7 +239,7 @@ fun SearchScreen(
                                 )
                                 Spacer(modifier = Modifier.width(12.dp))
                                 Text(
-                                    text = recent,
+                                    text = LanguageManager.getLocalizedCropName(context, recent),
                                     fontSize = 15.sp,
                                     fontWeight = FontWeight.Medium,
                                     color = DarkText
@@ -255,7 +258,7 @@ fun SearchScreen(
                 item {
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        text = "All Available Crops",
+                        text = LanguageManager.getAllCropsTitle(context),
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Bold,
                         color = DarkText
@@ -265,7 +268,7 @@ fun SearchScreen(
             } else {
                 item {
                     Text(
-                        text = "Search Results",
+                        text = LanguageManager.getSearchResultsTitle(context),
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Bold,
                         color = DarkText
@@ -301,7 +304,7 @@ fun SearchScreen(
                             Spacer(modifier = Modifier.width(12.dp))
                             Column {
                                 Text(
-                                    text = crop.name,
+                                    text = LanguageManager.getLocalizedCropName(context, crop.name),
                                     fontSize = 15.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = DarkText
@@ -331,7 +334,7 @@ fun SearchScreen(
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = "No crops found matching \"$searchQuery\"",
+                            text = LanguageManager.getNoCropsFound(context, searchQuery),
                             fontSize = 14.sp,
                             color = MutedText
                         )
@@ -361,6 +364,7 @@ private fun SearchBottomNavigation(
     onSearchClick: () -> Unit,
     onReminderClick: () -> Unit
 ) {
+    val context = LocalContext.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -372,28 +376,28 @@ private fun SearchBottomNavigation(
     ) {
         NavigationItem(
             icon = Icons.Default.Home,
-            label = "Home",
+            label = LanguageManager.getHomeNavLabel(context),
             active = false,
             onClick = onHomeClick
         )
 
         NavigationItem(
             icon = Icons.Default.CalendarMonth,
-            label = "Calendar",
+            label = LanguageManager.getCalendarNavLabel(context),
             active = false,
             onClick = onCalendarClick
         )
 
         NavigationItem(
             icon = Icons.Default.Search,
-            label = "Search",
+            label = LanguageManager.getSearchNavLabel(context),
             active = true,
             onClick = onSearchClick
         )
 
         NavigationItem(
             icon = Icons.Default.Notifications,
-            label = "Reminders",
+            label = LanguageManager.getRemindersNavLabel(context),
             active = false,
             onClick = onReminderClick
         )

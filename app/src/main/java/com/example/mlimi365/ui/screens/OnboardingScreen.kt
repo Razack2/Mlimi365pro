@@ -14,8 +14,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
@@ -86,18 +88,19 @@ fun OnboardingScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(Background)
-            .padding(horizontal = 28.dp),
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 28.dp, vertical = 20.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
 
-        Spacer(modifier = Modifier.height(20.dp))
+        Spacer(modifier = Modifier.height(10.dp))
 
         // Scrollable Pager containing circular functional illustrations
         HorizontalPager(
             state = pagerState,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(320.dp)
+                .height(300.dp)
         ) { page ->
             Box(
                 modifier = Modifier.fillMaxSize(),
@@ -106,7 +109,7 @@ fun OnboardingScreen(
                 // Circular illustration container
                 Box(
                     modifier = Modifier
-                        .size(280.dp)
+                        .size(260.dp)
                         .background(Color(0xFFE8F1EB), CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
@@ -126,22 +129,22 @@ fun OnboardingScreen(
         Text(
             text = currentPageData.title,
             color = BrandDark,
-            fontSize = 25.sp,
+            fontSize = 24.sp,
             fontWeight = FontWeight.Bold,
-            lineHeight = 31.sp
+            lineHeight = 30.sp
         )
 
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(10.dp))
 
         // Description
         Text(
             text = currentPageData.description,
             color = BrandMuted,
             fontSize = 14.sp,
-            lineHeight = 21.sp
+            lineHeight = 20.sp
         )
 
-        Spacer(modifier = Modifier.height(28.dp))
+        Spacer(modifier = Modifier.height(20.dp))
 
         // Page indicators
         RowDots(
@@ -149,7 +152,7 @@ fun OnboardingScreen(
             pageCount = onboardingPages.size
         )
 
-        Spacer(modifier = Modifier.height(30.dp))
+        Spacer(modifier = Modifier.height(24.dp))
 
         // Next button
         Button(
@@ -177,36 +180,6 @@ fun OnboardingScreen(
                 color = Color.White
             )
         }
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        // Skip
-        Button(
-            onClick = onSkip,
-            colors = ButtonDefaults.buttonColors(
-                containerColor = Color.Transparent,
-                contentColor = BrandMuted
-            )
-        ) {
-            Text(
-                text = "Skip",
-                fontSize = 15.sp,
-                fontWeight = FontWeight.Medium
-            )
-        }
-
-        Spacer(modifier = Modifier.weight(1f))
-
-        // Bottom indicator
-        Box(
-            modifier = Modifier
-                .padding(bottom = 10.dp)
-                .size(width = 120.dp, height = 4.dp)
-                .background(
-                    Color(0xFFD5D9D7),
-                    RoundedCornerShape(10.dp)
-                )
-        )
     }
 }
 
@@ -219,14 +192,14 @@ private fun RowDots(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        repeat(pageCount) { index ->
-            val isActive = index == currentPage
+        for (i in 0 until pageCount) {
+            val isActive = i == currentPage
             Box(
                 modifier = Modifier
-                    .size(if (isActive) 12.dp else 10.dp)
+                    .size(if (isActive) 22.dp else 8.dp, 8.dp)
                     .background(
                         color = if (isActive) BrandGreen else InactiveDot,
-                        shape = CircleShape
+                        shape = RoundedCornerShape(4.dp)
                     )
             )
         }
@@ -238,149 +211,84 @@ private fun FunctionIllustration(
     type: Int,
     modifier: Modifier = Modifier
 ) {
-    Canvas(modifier = modifier) {
+    Canvas(
+        modifier = modifier
+    ) {
         val w = size.width
         val h = size.height
 
         when (type) {
             0 -> {
-                // 1. Planning / Calendar & Farmer
-                drawOval(
-                    color = Color(0xFFD5E6DA),
-                    topLeft = Offset(w * 0.15f, h * 0.58f),
-                    size = Size(w * 0.70f, h * 0.14f)
+                // Calendar icon illustration
+                drawRoundRect(
+                    color = Color(0xFF143121),
+                    topLeft = Offset(w * 0.15f, h * 0.2f),
+                    size = Size(w * 0.7f, h * 0.7f),
+                    cornerRadius = CornerRadius(12f, 12f)
                 )
                 drawRoundRect(
-                    color = Color(0xFF366446),
-                    topLeft = Offset(w * 0.35f, h * 0.48f),
-                    size = Size(w * 0.30f, h * 0.25f),
-                    cornerRadius = CornerRadius(16f, 16f)
+                    color = Color(0xFF326244),
+                    topLeft = Offset(w * 0.15f, h * 0.2f),
+                    size = Size(w * 0.7f, h * 0.2f),
+                    cornerRadius = CornerRadius(12f, 12f)
                 )
-                drawCircle(
-                    color = Color(0xFF2D543A),
-                    radius = 22f,
-                    center = Offset(w * 0.50f, h * 0.37f)
-                )
-                drawRoundRect(
-                    color = Color(0xFF4A7958),
-                    topLeft = Offset(w * 0.42f, h * 0.30f),
-                    size = Size(w * 0.16f, 22f),
-                    cornerRadius = CornerRadius(8f, 8f)
-                )
-                drawLine(
-                    color = Color(0xFF7E9B86),
-                    start = Offset(w * 0.43f, h * 0.73f),
-                    end = Offset(w * 0.68f, h * 0.25f),
-                    strokeWidth = 6f
-                )
-                val hoe = Path().apply {
-                    moveTo(w * 0.65f, h * 0.28f)
-                    lineTo(w * 0.73f, h * 0.22f)
-                    lineTo(w * 0.76f, h * 0.27f)
-                    lineTo(w * 0.68f, h * 0.34f)
-                    close()
+                // Grid dots
+                val dotRadius = w * 0.04f
+                for (row in 0..2) {
+                    for (col in 0..2) {
+                        drawCircle(
+                            color = Color(0xFFD4DED8),
+                            radius = dotRadius,
+                            center = Offset(w * (0.3f + col * 0.2f), h * (0.5f + row * 0.15f))
+                        )
+                    }
                 }
-                drawPath(path = hoe, color = Color(0xFF3D6A4B))
             }
             1 -> {
-                // 2. Reminders & Activities (Bell / Calendar badge)
-                drawRoundRect(
-                    color = Color(0xFF366446),
-                    topLeft = Offset(w * 0.30f, h * 0.30f),
-                    size = Size(w * 0.40f, h * 0.40f),
-                    cornerRadius = CornerRadius(16f, 16f)
-                )
-                drawCircle(
-                    color = Color(0xFFE5A93B),
-                    radius = 18f,
-                    center = Offset(w * 0.50f, h * 0.38f)
-                )
-                drawLine(
-                    color = Color(0xFFE8F1EB),
-                    start = Offset(w * 0.38f, h * 0.52f),
-                    end = Offset(w * 0.62f, h * 0.52f),
-                    strokeWidth = 4f
-                )
-                drawLine(
-                    color = Color(0xFFE8F1EB),
-                    start = Offset(w * 0.38f, h * 0.60f),
-                    end = Offset(w * 0.54f, h * 0.60f),
-                    strokeWidth = 4f
-                )
-            }
-            2 -> {
-                // 3. Crop Growing Guides (Leaf & Check)
-                val leafPath = Path().apply {
-                    moveTo(w * 0.50f, h * 0.22f)
-                    quadraticTo(w * 0.75f, h * 0.30f, w * 0.75f, h * 0.55f)
-                    quadraticTo(w * 0.75f, h * 0.80f, w * 0.50f, h * 0.85f)
-                    quadraticTo(w * 0.25f, h * 0.80f, w * 0.25f, h * 0.55f)
-                    quadraticTo(w * 0.25f, h * 0.30f, w * 0.50f, h * 0.22f)
+                // Bell / Notification icon illustration
+                val path = Path().apply {
+                    moveTo(w * 0.5f, h * 0.15f)
+                    quadraticBezierTo(w * 0.8f, h * 0.15f, w * 0.8f, h * 0.6f)
+                    lineTo(w * 0.85f, h * 0.75f)
+                    lineTo(w * 0.15f, h * 0.75f)
+                    lineTo(w * 0.2f, h * 0.6f)
+                    quadraticBezierTo(w * 0.2f, h * 0.15f, w * 0.5f, h * 0.15f)
                     close()
                 }
-                drawPath(path = leafPath, color = Color(0xFF366446))
-
-                drawLine(
-                    color = Color(0xFF7E9B86),
-                    start = Offset(w * 0.50f, h * 0.30f),
-                    end = Offset(w * 0.50f, h * 0.78f),
-                    strokeWidth = 4f
-                )
-                drawCircle(
-                    color = Color(0xFF4A7958),
-                    radius = 20f,
-                    center = Offset(w * 0.68f, h * 0.68f)
-                )
+                drawPath(path, color = Color(0xFF326244))
+                drawCircle(color = Color(0xFF143121), radius = w * 0.08f, center = Offset(w * 0.5f, h * 0.85f))
+            }
+            2 -> {
+                // Sprout / Crop guide icon illustration
+                drawCircle(color = Color(0xFF326244), radius = w * 0.35f, center = Offset(w * 0.5f, h * 0.6f))
+                val leafPath = Path().apply {
+                    moveTo(w * 0.5f, h * 0.7f)
+                    quadraticBezierTo(w * 0.2f, h * 0.4f, w * 0.3f, h * 0.2f)
+                    quadraticBezierTo(w * 0.5f, h * 0.4f, w * 0.5f, h * 0.7f)
+                    close()
+                }
+                drawPath(leafPath, color = Color(0xFF5E7265))
             }
             3 -> {
-                // 4. Search Crops (Magnifying glass & list)
-                drawCircle(
-                    color = Color(0xFF366446),
-                    radius = 32f,
-                    center = Offset(w * 0.45f, h * 0.45f)
-                )
-                drawCircle(
-                    color = Color(0xFFE8F1EB),
-                    radius = 22f,
-                    center = Offset(w * 0.45f, h * 0.45f)
-                )
+                // Magnifying glass search icon illustration
+                drawCircle(color = Color(0xFF326244), radius = w * 0.25f, center = Offset(w * 0.45f, h * 0.45f), style = androidx.compose.ui.graphics.drawscope.Stroke(width = w * 0.08f))
                 drawLine(
-                    color = Color(0xFF366446),
-                    start = Offset(w * 0.60f, h * 0.60f),
-                    end = Offset(w * 0.75f, h * 0.75f),
-                    strokeWidth = 8f
+                    color = Color(0xFF326244),
+                    start = Offset(w * 0.62f, h * 0.62f),
+                    end = Offset(w * 0.85f, h * 0.85f),
+                    strokeWidth = w * 0.08f,
+                    cap = androidx.compose.ui.graphics.StrokeCap.Round
                 )
             }
-            else -> {
-                // 5. 100% Offline Access (Cloud with check / shield)
-                drawCircle(
-                    color = Color(0xFF366446),
-                    radius = 36f,
-                    center = Offset(w * 0.50f, h * 0.45f)
+            4 -> {
+                // Offline cloud sync shield icon illustration
+                drawRoundRect(
+                    color = Color(0xFF326244),
+                    topLeft = Offset(w * 0.2f, h * 0.25f),
+                    size = Size(w * 0.6f, h * 0.5f),
+                    cornerRadius = CornerRadius(16f, 16f)
                 )
-                drawCircle(
-                    color = Color(0xFF4A7958),
-                    radius = 26f,
-                    center = Offset(w * 0.38f, h * 0.52f)
-                )
-                drawCircle(
-                    color = Color(0xFF4A7958),
-                    radius = 28f,
-                    center = Offset(w * 0.62f, h * 0.52f)
-                )
-                // Checkmark / offline indicator
-                drawLine(
-                    color = Color(0xFFE8F1EB),
-                    start = Offset(w * 0.42f, h * 0.46f),
-                    end = Offset(w * 0.48f, h * 0.52f),
-                    strokeWidth = 5f
-                )
-                drawLine(
-                    color = Color(0xFFE8F1EB),
-                    start = Offset(w * 0.48f, h * 0.52f),
-                    end = Offset(w * 0.58f, h * 0.38f),
-                    strokeWidth = 5f
-                )
+                drawCircle(color = Color(0xFFFAFCFA), radius = w * 0.12f, center = Offset(w * 0.5f, h * 0.5f))
             }
         }
     }

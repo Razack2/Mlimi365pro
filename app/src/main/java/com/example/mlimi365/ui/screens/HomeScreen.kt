@@ -1,5 +1,7 @@
 package com.example.mlimi365.ui.screens
 
+import android.content.Context
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -21,26 +23,39 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.VideoLibrary
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
-import com.example.mlimi365.model.FirebaseAuthRepository
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.mlimi365.model.FirebaseAuthRepository
+import com.example.mlimi365.utils.LanguageManager
 import java.util.Calendar
 
 private val HomeGreen = Color(0xFF205338)
@@ -55,8 +70,14 @@ fun HomeScreen(
     onReminderClick: () -> Unit = {},
     onCropGuidesClick: () -> Unit = {},
     onAccountClick: () -> Unit = {},
-    onCropClick: (String) -> Unit = {}
+    onCropClick: (String) -> Unit = {},
+    onVideosClick: () -> Unit = {},
+    onPdfsClick: () -> Unit = {}
 ) {
+    val context = LocalContext.current
+    var showLanguageDialog by remember { mutableStateOf(false) }
+    var currentLang by remember { mutableStateOf(LanguageManager.getLanguage(context)) }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -73,8 +94,12 @@ fun HomeScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Greeting
-            GreetingHeader(onAccountClick = onAccountClick)
+            // Greeting & Header Action Bar with Language Switcher
+            GreetingHeader(
+                onAccountClick = onAccountClick,
+                onLanguageClick = { showLanguageDialog = true },
+                currentLang = currentLang
+            )
 
             Spacer(modifier = Modifier.height(18.dp))
 
@@ -83,7 +108,91 @@ fun HomeScreen(
                 onClick = onCalendarClick
             )
 
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(14.dp))
+
+            // Videos & PDFs Quick Action Cards
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                // Video Explanations Card
+                Card(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clickable { onVideosClick() },
+                    shape = RoundedCornerShape(14.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFFFEF3C7)),
+                    border = BorderStroke(1.dp, Color(0xFFF59E0B))
+                ) {
+                    Row(
+                        modifier = Modifier.padding(12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(36.dp)
+                                .background(Color(0xFFD97706), CircleShape),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(Icons.Default.VideoLibrary, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
+                        }
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Column {
+                            Text(
+                                text = if (LanguageManager.isChichewa(context)) "Makanema" else "Video Guides",
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color(0xFF92400E)
+                            )
+                            Text(
+                                text = if (LanguageManager.isChichewa(context)) "Maphunziro" else "Watch Demos",
+                                fontSize = 11.sp,
+                                color = Color(0xFFB45309)
+                            )
+                        }
+                    }
+                }
+
+                // PDF Manuals Card
+                Card(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clickable { onPdfsClick() },
+                    shape = RoundedCornerShape(14.dp),
+                    colors = CardDefaults.cardColors(containerColor = LightGreen),
+                    border = BorderStroke(1.dp, HomeGreen)
+                ) {
+                    Row(
+                        modifier = Modifier.padding(12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(36.dp)
+                                .background(HomeGreen, CircleShape),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(Icons.Default.PictureAsPdf, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
+                        }
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Column {
+                            Text(
+                                text = if (LanguageManager.isChichewa(context)) "Mabuku PDF" else "PDF Manuals",
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = HomeGreen
+                            )
+                            Text(
+                                text = if (LanguageManager.isChichewa(context)) "Koperani" else "Download Guides",
+                                fontSize = 11.sp,
+                                color = Color(0xFF2E6D49)
+                            )
+                        }
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(18.dp))
 
             // Recommended crops header with View All button
             Row(
@@ -92,14 +201,14 @@ fun HomeScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Recommended Crops",
+                    text = LanguageManager.getRecommendedCropsTitle(context),
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Bold,
                     color = DarkText
                 )
 
                 Text(
-                    text = "View All",
+                    text = LanguageManager.getViewAllLabel(context),
                     fontSize = 14.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = HomeGreen,
@@ -134,7 +243,7 @@ fun HomeScreen(
                 )
             ) {
                 Text(
-                    text = "View Crop Guides",
+                    text = LanguageManager.getViewCropGuidesButton(context),
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color.White
@@ -152,23 +261,38 @@ fun HomeScreen(
             onReminderClick = onReminderClick
         )
     }
+
+    if (showLanguageDialog) {
+        LanguageSelectionDialog(
+            onDismiss = { showLanguageDialog = false },
+            onLanguageSelected = { selected ->
+                currentLang = selected
+                showLanguageDialog = false
+            }
+        )
+    }
 }
 
 @Composable
-private fun GreetingHeader(onAccountClick: () -> Unit = {}) {
-    val (greetingText, weatherEmoji) = remember {
+private fun GreetingHeader(
+    onAccountClick: () -> Unit = {},
+    onLanguageClick: () -> Unit = {},
+    currentLang: String = "en"
+) {
+    val context = LocalContext.current
+
+    val greetingText = remember(currentLang) {
         val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
         when (hour) {
-            in 5..11 -> "Good morning," to "☀"
-            in 12..16 -> "Good afternoon," to "☀️"
-            in 17..21 -> "Good evening," to "🌙"
-            else -> "Good night," to "🌙"
+            in 5..11 -> LanguageManager.getGreetingMorning(context)
+            in 12..16 -> LanguageManager.getGreetingAfternoon(context)
+            in 17..21 -> LanguageManager.getGreetingEvening(context)
+            else -> LanguageManager.getGreetingNight(context)
         }
     }
 
-    val context = androidx.compose.ui.platform.LocalContext.current
-    val userName = remember {
-        FirebaseAuthRepository.getDisplayName(context).ifBlank { "Farmer" }
+    val userName = remember(currentLang) {
+        FirebaseAuthRepository.getDisplayName(context).ifBlank { LanguageManager.getGreetingFarmerFallback(context) }
     }
 
     Row(
@@ -176,17 +300,17 @@ private fun GreetingHeader(onAccountClick: () -> Unit = {}) {
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Column {
+        Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = greetingText,
-                fontSize = 17.sp,
+                fontSize = 16.sp,
                 fontWeight = FontWeight.Medium,
                 color = Color(0xFF64748B)
             )
 
             Text(
                 text = "$userName!",
-                fontSize = 26.sp,
+                fontSize = 24.sp,
                 fontWeight = FontWeight.ExtraBold,
                 color = Color(0xFF111827)
             )
@@ -194,24 +318,50 @@ private fun GreetingHeader(onAccountClick: () -> Unit = {}) {
 
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            Text(
-                text = weatherEmoji,
-                fontSize = 26.sp
-            )
+            // Language Switcher Button with Globe Icon
+            Box(
+                modifier = Modifier
+                    .background(Color(0xFFEDF6F0), RoundedCornerShape(20.dp))
+                    .clickable { onLanguageClick() }
+                    .padding(horizontal = 10.dp, vertical = 6.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Language,
+                        contentDescription = "Switch Language",
+                        tint = HomeGreen,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Text(
+                        text = if (LanguageManager.isChichewa(context)) "Chichewa" else "English",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = HomeGreen
+                    )
+                }
+            }
 
-            IconButton(onClick = onAccountClick) {
+            IconButton(
+                onClick = onAccountClick,
+                modifier = Modifier.size(38.dp)
+            ) {
                 Box(
                     modifier = Modifier
-                        .size(40.dp)
+                        .size(36.dp)
                         .background(Color(0xFFEDF6F0), CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = Icons.Default.Person,
                         contentDescription = "My Account",
-                        tint = HomeGreen
+                        tint = HomeGreen,
+                        modifier = Modifier.size(20.dp)
                     )
                 }
             }
@@ -220,11 +370,151 @@ private fun GreetingHeader(onAccountClick: () -> Unit = {}) {
 }
 
 @Composable
+private fun LanguageSelectionDialog(
+    onDismiss: () -> Unit,
+    onLanguageSelected: (String) -> Unit
+) {
+    val context = LocalContext.current
+    val currentLang = LanguageManager.getLanguage(context)
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = Color.White,
+        titleContentColor = DarkText,
+        textContentColor = DarkText,
+        title = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = Icons.Default.Language,
+                    contentDescription = null,
+                    tint = HomeGreen,
+                    modifier = Modifier.size(22.dp)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = if (LanguageManager.isChichewa(context)) "Sankhani Chilankhulo" else "Select Language",
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 18.sp,
+                    color = DarkText
+                )
+            }
+        },
+        text = {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                // English Option
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable {
+                            LanguageManager.setLanguage(context, "en")
+                            onLanguageSelected("en")
+                        },
+                    shape = RoundedCornerShape(12.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = if (currentLang == "en") Color(0xFFEDF6F0) else Color(0xFFF1F5F9)
+                    ),
+                    border = if (currentLang == "en") BorderStroke(1.5.dp, HomeGreen) else null
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(text = "🇬🇧", fontSize = 20.sp)
+                            Spacer(modifier = Modifier.width(12.dp))
+                            Text(
+                                text = "English",
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = DarkText
+                            )
+                        }
+                        if (currentLang == "en") {
+                            Icon(
+                                imageVector = Icons.Default.CheckCircle,
+                                contentDescription = "Selected",
+                                tint = HomeGreen,
+                                modifier = Modifier.size(22.dp)
+                            )
+                        }
+                    }
+                }
+
+                // Chichewa Option
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable {
+                            LanguageManager.setLanguage(context, "ny")
+                            onLanguageSelected("ny")
+                        },
+                    shape = RoundedCornerShape(12.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = if (currentLang == "ny") Color(0xFFEDF6F0) else Color(0xFFF1F5F9)
+                    ),
+                    border = if (currentLang == "ny") BorderStroke(1.5.dp, HomeGreen) else null
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(text = "🇲🇼", fontSize = 20.sp)
+                            Spacer(modifier = Modifier.width(12.dp))
+                            Column {
+                                Text(
+                                    text = "Chichewa",
+                                    fontSize = 16.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = DarkText
+                                )
+                                Text(
+                                    text = "Chinyanja",
+                                    fontSize = 12.sp,
+                                    color = MutedText
+                                )
+                            }
+                        }
+                        if (currentLang == "ny") {
+                            Icon(
+                                imageVector = Icons.Default.CheckCircle,
+                                contentDescription = "Selected",
+                                tint = HomeGreen,
+                                modifier = Modifier.size(22.dp)
+                            )
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {},
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(
+                    text = if (LanguageManager.isChichewa(context)) "Lekani" else "Cancel",
+                    color = HomeGreen,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+        }
+    )
+}
+
+@Composable
 private fun CurrentPeriodCard(
     onClick: () -> Unit
 ) {
-    // Dynamically calculates the season based on the current device date
-    val period = remember { getCurrentFarmingPeriod() }
+    val context = LocalContext.current
+    val period = remember(LanguageManager.getLanguage(context)) { getCurrentFarmingPeriod(context) }
 
     Row(
         modifier = Modifier
@@ -255,7 +545,7 @@ private fun CurrentPeriodCard(
 
             Column {
                 Text(
-                    text = "CURRENT PERIOD",
+                    text = LanguageManager.getCurrentPeriodLabel(context),
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color(0xFF2E6D49)
@@ -289,12 +579,13 @@ private fun CurrentPeriodCard(
 private fun RecommendedCrops(
     onCropClick: (String) -> Unit
 ) {
+    val context = LocalContext.current
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         CropItem(
-            name = "Maize",
+            name = LanguageManager.getLocalizedCropName(context, "Maize"),
             emoji = "🌽",
             background = Color(0xFFEAF3EB),
             modifier = Modifier.weight(1f),
@@ -302,7 +593,7 @@ private fun RecommendedCrops(
         )
 
         CropItem(
-            name = "Beans",
+            name = LanguageManager.getLocalizedCropName(context, "Beans"),
             emoji = "🫘",
             background = Color(0xFFE6EFF3),
             modifier = Modifier.weight(1f),
@@ -310,7 +601,7 @@ private fun RecommendedCrops(
         )
 
         CropItem(
-            name = "Groundnuts",
+            name = LanguageManager.getLocalizedCropName(context, "Groundnuts"),
             emoji = "🥜",
             background = Color(0xFFFBF0E4),
             modifier = Modifier.weight(1f),
@@ -318,7 +609,7 @@ private fun RecommendedCrops(
         )
 
         CropItem(
-            name = "Soybeans",
+            name = LanguageManager.getLocalizedCropName(context, "Soybeans"),
             emoji = "🌱",
             background = Color(0xFFE8F3EA),
             modifier = Modifier.weight(1f),
@@ -371,6 +662,7 @@ private fun CropItem(
 private fun ReminderCard(
     onClick: () -> Unit
 ) {
+    val context = LocalContext.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -407,20 +699,20 @@ private fun ReminderCard(
 
             Column {
                 Text(
-                    text = "Today's Reminder",
+                    text = LanguageManager.getTodaysReminderTitle(context),
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color(0xFF0F172A)
                 )
 
                 Text(
-                    text = "Prepare land for planting.",
+                    text = LanguageManager.getTodaysReminderBody(context),
                     fontSize = 13.sp,
                     color = Color(0xFF475569)
                 )
 
                 Text(
-                    text = "Tap to view details",
+                    text = LanguageManager.getTapToViewDetails(context),
                     fontSize = 11.sp,
                     color = Color(0xFF94A3B8)
                 )
@@ -442,6 +734,7 @@ private fun HomeBottomNavigation(
     onSearchClick: () -> Unit,
     onReminderClick: () -> Unit
 ) {
+    val context = LocalContext.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -453,28 +746,28 @@ private fun HomeBottomNavigation(
     ) {
         NavigationItem(
             icon = Icons.Default.Home,
-            label = "Home",
+            label = LanguageManager.getHomeNavLabel(context),
             active = true,
             onClick = onHomeClick
         )
 
         NavigationItem(
             icon = Icons.Default.CalendarMonth,
-            label = "Calendar",
+            label = LanguageManager.getCalendarNavLabel(context),
             active = false,
             onClick = onCalendarClick
         )
 
         NavigationItem(
             icon = Icons.Default.Search,
-            label = "Search",
+            label = LanguageManager.getSearchNavLabel(context),
             active = false,
             onClick = onSearchClick
         )
 
         NavigationItem(
             icon = Icons.Default.Notifications,
-            label = "Reminders",
+            label = LanguageManager.getRemindersNavLabel(context),
             active = false,
             onClick = onReminderClick
         )
@@ -518,26 +811,24 @@ private data class FarmingPeriod(
     val emoji: String
 )
 
-private fun getCurrentFarmingPeriod(): FarmingPeriod {
+private fun getCurrentFarmingPeriod(context: Context): FarmingPeriod {
     val month = Calendar.getInstance().get(Calendar.MONTH) // 0 = Jan, 11 = Dec
+    val isNy = LanguageManager.isChichewa(context)
 
     return when (month) {
-        // Nov (10) to Apr (3) -> Rainy / Planting Season
         Calendar.NOVEMBER, Calendar.DECEMBER, Calendar.JANUARY,
         Calendar.FEBRUARY, Calendar.MARCH, Calendar.APRIL -> FarmingPeriod(
-            title = "Rainy Season",
+            title = if (isNy) "Nthawi ya Mvula" else "Rainy Season",
             dateRange = "Nov – Apr",
             emoji = "🌧"
         )
-        // May (4) to Jul (6) -> Harvest Season
         Calendar.MAY, Calendar.JUNE, Calendar.JULY -> FarmingPeriod(
-            title = "Harvest Season",
+            title = if (isNy) "Nthawi ya Kukolola" else "Harvest Season",
             dateRange = "May – Jul",
             emoji = "🌾"
         )
-        // Aug (7) to Oct (9) -> Dry / Land Preparation Season
         else -> FarmingPeriod(
-            title = "Dry Season",
+            title = if (isNy) "Nthawi ya Chilimwe" else "Dry Season",
             dateRange = "Aug – Oct",
             emoji = "☀️"
         )

@@ -20,7 +20,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
-import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Search
@@ -34,11 +33,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.mlimi365.model.MonthInfo
 import com.example.mlimi365.model.OfflineFarmingRepository
+import com.example.mlimi365.utils.LanguageManager
 import java.util.Calendar
 
 private val HomeGreen = Color(0xFF205338)
@@ -53,6 +54,7 @@ fun CalendarScreen(
     onReminderClick: () -> Unit = {},
     onCropClick: (String) -> Unit = {}
 ) {
+    val context = LocalContext.current
     val currentMonthNumber = remember {
         Calendar.getInstance().get(Calendar.MONTH) + 1 // 1 to 12
     }
@@ -71,13 +73,13 @@ fun CalendarScreen(
                 .padding(horizontal = 20.dp, vertical = 14.dp)
         ) {
             Text(
-                text = "Farming Calendar",
+                text = LanguageManager.getFarmingCalendarTitle(context),
                 fontSize = 24.sp,
                 fontWeight = FontWeight.ExtraBold,
                 color = DarkText
             )
             Text(
-                text = "January to December seasonal guide (Offline)",
+                text = LanguageManager.getFarmingCalendarSubtitle(context),
                 fontSize = 13.sp,
                 color = MutedText
             )
@@ -120,6 +122,15 @@ private fun MonthCard(
     isCurrent: Boolean,
     onCropClick: (String) -> Unit
 ) {
+    val context = LocalContext.current
+    val isNy = remember(LanguageManager.getLanguage(context)) { LanguageManager.isChichewa(context) }
+
+    val monthNameDisplay = if (isNy && month.monthNameNy.isNotBlank()) month.monthNameNy else month.monthName
+    val periodTitleDisplay = if (isNy && month.periodTitleNy.isNotBlank()) month.periodTitleNy else month.periodTitle
+    val seasonTypeDisplay = if (isNy && month.seasonTypeNy.isNotBlank()) month.seasonTypeNy else month.seasonType
+    val descriptionDisplay = if (isNy && month.descriptionNy.isNotBlank()) month.descriptionNy else month.description
+    val activitiesDisplay = if (isNy && month.activitiesNy.isNotEmpty()) month.activitiesNy else month.activities
+
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(14.dp),
@@ -148,7 +159,7 @@ private fun MonthCard(
                             .padding(horizontal = 10.dp, vertical = 6.dp)
                     ) {
                         Text(
-                            text = month.monthName,
+                            text = monthNameDisplay,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Bold,
                             color = if (isCurrent) Color.White else DarkText
@@ -166,7 +177,7 @@ private fun MonthCard(
                                 .padding(horizontal = 8.dp, vertical = 3.dp)
                         ) {
                             Text(
-                                text = "Current Month",
+                                text = LanguageManager.getCurrentMonthBadge(context),
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = Color(0xFF065F46)
@@ -176,7 +187,7 @@ private fun MonthCard(
                 }
 
                 Text(
-                    text = month.seasonType,
+                    text = seasonTypeDisplay,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = HomeGreen
@@ -186,7 +197,7 @@ private fun MonthCard(
             Spacer(modifier = Modifier.height(8.dp))
 
             Text(
-                text = month.periodTitle,
+                text = periodTitleDisplay,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.Bold,
                 color = DarkText
@@ -195,7 +206,7 @@ private fun MonthCard(
             Spacer(modifier = Modifier.height(4.dp))
 
             Text(
-                text = month.description,
+                text = descriptionDisplay,
                 fontSize = 13.sp,
                 color = MutedText
             )
@@ -203,13 +214,13 @@ private fun MonthCard(
             Spacer(modifier = Modifier.height(10.dp))
 
             Text(
-                text = "Key Activities:",
+                text = LanguageManager.getKeyActivitiesTitle(context),
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
                 color = DarkText
             )
 
-            month.activities.forEach { activity ->
+            activitiesDisplay.forEach { activity ->
                 Text(
                     text = "• $activity",
                     fontSize = 12.sp,
@@ -220,13 +231,7 @@ private fun MonthCard(
 
             Spacer(modifier = Modifier.height(10.dp))
 
-            if (month.suitableCrops.isEmpty()) {
-                Text(
-                    text = "No specific crops associated for this period",
-                    fontSize = 11.sp,
-                    color = MutedText
-                )
-            } else {
+            if (month.suitableCrops.isNotEmpty()) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -242,7 +247,7 @@ private fun MonthCard(
                                 .padding(horizontal = 8.dp, vertical = 4.dp)
                         ) {
                             Text(
-                                text = crop,
+                                text = LanguageManager.getLocalizedCropName(context, crop),
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Medium,
                                 color = Color(0xFF334155)
@@ -262,6 +267,8 @@ private fun CalendarBottomNavigation(
     onSearchClick: () -> Unit,
     onReminderClick: () -> Unit
 ) {
+    val context = LocalContext.current
+
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -273,28 +280,28 @@ private fun CalendarBottomNavigation(
     ) {
         NavigationItem(
             icon = Icons.Default.Home,
-            label = "Home",
+            label = LanguageManager.getHomeNavLabel(context),
             active = false,
             onClick = onHomeClick
         )
 
         NavigationItem(
             icon = Icons.Default.CalendarMonth,
-            label = "Calendar",
+            label = LanguageManager.getCalendarNavLabel(context),
             active = true,
             onClick = onCalendarClick
         )
 
         NavigationItem(
             icon = Icons.Default.Search,
-            label = "Search",
+            label = LanguageManager.getSearchNavLabel(context),
             active = false,
             onClick = onSearchClick
         )
 
         NavigationItem(
             icon = Icons.Default.Notifications,
-            label = "Reminders",
+            label = LanguageManager.getRemindersNavLabel(context),
             active = false,
             onClick = onReminderClick
         )

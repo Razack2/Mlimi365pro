@@ -15,16 +15,19 @@ import androidx.navigation.navArgument
 import com.example.mlimi365.model.FirebaseAuthRepository
 import com.example.mlimi365.model.FirebaseReminderRepository
 import com.example.mlimi365.ui.components.ConnectivityBanner
+import com.example.mlimi365.ui.screens.AdminPanelScreen
 import com.example.mlimi365.ui.screens.CalendarScreen
 import com.example.mlimi365.ui.screens.CropDetailScreen
 import com.example.mlimi365.ui.screens.HomeScreen
 import com.example.mlimi365.ui.screens.LoginScreen
 import com.example.mlimi365.ui.screens.OnboardingScreen
+import com.example.mlimi365.ui.screens.PdfGuidesScreen
 import com.example.mlimi365.ui.screens.RegisterScreen
 import com.example.mlimi365.ui.screens.RemindersScreen
 import com.example.mlimi365.ui.screens.SearchScreen
 import com.example.mlimi365.ui.screens.SplashScreen
 import com.example.mlimi365.ui.screens.UserAccountScreen
+import com.example.mlimi365.ui.screens.VideosScreen
 import com.example.mlimi365.utils.rememberConnectivityState
 import com.example.mlimi365.worker.WorkManagerScheduler
 
@@ -68,11 +71,11 @@ fun AppNavigation() {
                     }
                 }
 
-                // ONBOARDING SCREEN
+                // ONBOARDING SCREEN (Directs to Register / Sign Up by default)
                 composable("onboarding") {
                     OnboardingScreen(
                         onNext = {
-                            val destination = if (FirebaseAuthRepository.isUserLoggedIn(context)) "home" else "login"
+                            val destination = if (FirebaseAuthRepository.isUserLoggedIn(context)) "home" else "register"
                             navController.navigate(destination) {
                                 popUpTo("onboarding") {
                                     inclusive = true
@@ -80,7 +83,7 @@ fun AppNavigation() {
                             }
                         },
                     ) {
-                        val destination = if (FirebaseAuthRepository.isUserLoggedIn(context)) "home" else "login"
+                        val destination = if (FirebaseAuthRepository.isUserLoggedIn(context)) "home" else "register"
                         navController.navigate(destination) {
                             popUpTo("onboarding") {
                                 inclusive = true
@@ -89,7 +92,7 @@ fun AppNavigation() {
                     }
                 }
 
-                // LOGIN SCREEN
+                // LOGIN SCREEN (Sign In when session expires or logging in)
                 composable("login") {
                     LoginScreen(
                         onLoginSuccess = {
@@ -103,7 +106,7 @@ fun AppNavigation() {
                     )
                 }
 
-                // REGISTER SCREEN
+                // REGISTER SCREEN (Default Sign Up Flow)
                 composable("register") {
                     RegisterScreen(
                         onRegisterSuccess = {
@@ -112,7 +115,7 @@ fun AppNavigation() {
                             }
                         },
                         onNavigateToLogin = {
-                            navController.popBackStack()
+                            navController.navigate("login")
                         }
                     )
                 }
@@ -127,7 +130,31 @@ fun AppNavigation() {
                         onAccountClick = { navController.navigate("account") },
                         onCropClick = { cropName ->
                             navController.navigate("crop_detail/$cropName")
-                        }
+                        },
+                        onVideosClick = { navController.navigate("videos") },
+                        onPdfsClick = { navController.navigate("pdfs") }
+                    )
+                }
+
+                // VIDEOS SCREEN
+                composable("videos") {
+                    VideosScreen(
+                        onBack = { navController.popBackStack() },
+                        onHomeClick = { navController.navigate("home") { popUpTo("home") { inclusive = true } } },
+                        onCalendarClick = { navController.navigate("calendar") },
+                        onSearchClick = { navController.navigate("search") },
+                        onReminderClick = { navController.navigate("reminders") }
+                    )
+                }
+
+                // PDF GUIDES SCREEN
+                composable("pdfs") {
+                    PdfGuidesScreen(
+                        onBack = { navController.popBackStack() },
+                        onHomeClick = { navController.navigate("home") { popUpTo("home") { inclusive = true } } },
+                        onCalendarClick = { navController.navigate("calendar") },
+                        onSearchClick = { navController.navigate("search") },
+                        onReminderClick = { navController.navigate("reminders") }
                     )
                 }
 
@@ -139,7 +166,17 @@ fun AppNavigation() {
                             navController.navigate("login") {
                                 popUpTo("home") { inclusive = true }
                             }
+                        },
+                        onNavigateToAdminPanel = {
+                            navController.navigate("admin_panel")
                         }
+                    )
+                }
+
+                // ADMIN PANEL SCREEN
+                composable("admin_panel") {
+                    AdminPanelScreen(
+                        onNavigateBack = { navController.popBackStack() }
                     )
                 }
 
@@ -185,7 +222,10 @@ fun AppNavigation() {
                             }
                         },
                         onCalendarClick = { navController.navigate("calendar") },
-                        onSearchClick = { navController.navigate("search") }
+                        onSearchClick = { navController.navigate("search") },
+                        onCropClick = { cropName ->
+                            navController.navigate("crop_detail/$cropName")
+                        }
                     )
                 }
 

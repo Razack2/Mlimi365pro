@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "689703185184",
+    "project_id": "mlimi365",
+    "storage_bucket": "mlimi365.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:689703185184:android:6d5cbb074ff8502f618545",
+        "android_client_info": {
+          "package_name": "com.example.mlimi365"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDzlldyWvQAolSf5aR_WrJmhFJ4GO7Ukss"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

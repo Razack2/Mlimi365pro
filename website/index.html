@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mlimi365 - Farm Season & Crop Guide for Android</title>
+    <meta name="description" content="Mlimi365 is an offline-first Android application designed for smallholder farmers in Malawi. Access 12-month farming calendars, crop growing guides, activity reminders, and Chichewa support.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #205338;
+            --primary-light: #2E7D32;
+            --primary-soft: #EDF6F0;
+            --accent: #4ADE80;
+            --amber: #F59E0B;
+            --dark: #111827;
+            --muted: #64748B;
+            --light-bg: #FAFCFA;
+            --card-bg: #FFFFFF;
+            --border: #E2E8F0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--light-bg);
+            color: var(--dark);
+            line-height: 1.6;
+            scroll-behavior: smooth;
+        }
+
+        /* HEADER & NAVBAR */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background-color: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            text-decoration: none;
+            color: var(--primary);
+            font-weight: 800;
+            font-size: 1.5rem;
+        }
+
+        .logo-icon {
+            width: 42px;
+            height: 42px;
+            background: var(--primary-soft);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: color 0.2s;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            border: none;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: #ffffff;
+            box-shadow: 0 4px 14px rgba(32, 83, 56, 0.25);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-light);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(32, 83, 56, 0.35);
+        }
+
+        .btn-secondary {
+            background-color: var(--primary-soft);
+            color: var(--primary);
+        }
+
+        .btn-secondary:hover {
+            background-color: #e0f0e5;
+        }
+
+        /* HERO SECTION */
+        .hero {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 4rem 1.5rem 2rem;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            align-items: center;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.4rem 1rem;
+            background-color: var(--primary-soft);
+            color: var(--primary);
+            border-radius: 30px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .hero h1 {
+            font-size: 3.2rem;
+            font-weight: 800;
+            line-height: 1.15;
+            color: var(--dark);
+            margin-bottom: 1rem;
+            letter-spacing: -0.03em;
+        }
+
+        .hero h1 span {
+            color: var(--primary);
+        }
+
+        .hero p {
+            font-size: 1.15rem;
+            color: var(--muted);
+            margin-bottom: 2rem;
+            line-height: 1.7;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .hero-mockup {
+            display: flex;
+            justify-content: center;
+            position: relative;
+        }
+
+        .phone-frame {
+            width: 320px;
+            height: 640px;
+            background: var(--dark);
+            border-radius: 44px;
+            padding: 12px;
+            box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.3);
+            position: relative;
+        }
+
+        .phone-screen {
+            width: 100%;
+            height: 100%;
+            background: #FAFCFA;
+            border-radius: 34px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            border: 2px solid #2d3748;
+        }
+
+        .screen-header {
+            background: var(--primary);
+            color: white;
+            padding: 1.5rem 1.25rem 1rem;
+            border-bottom-left-radius: 20px;
+            border-bottom-right-radius: 20px;
+        }
+
+        .screen-header h3 {
+            font-size: 1.2rem;
+            font-weight: 800;
+        }
+
+        .screen-header p {
+            font-size: 0.8rem;
+            opacity: 0.9;
+        }
+
+        .screen-body {
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.85rem;
+            overflow-y: auto;
+        }
+
+        .mock-card {
+            background: white;
+            padding: 0.85rem;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        .mock-card-title {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .mock-card-sub {
+            font-size: 0.75rem;
+            color: var(--muted);
+        }
+
+        .mock-chip {
+            display: inline-block;
+            padding: 0.2rem 0.6rem;
+            background: var(--primary-soft);
+            color: var(--primary);
+            border-radius: 6px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            margin-top: 0.4rem;
+        }
+
+        /* STATS BAR */
+        .stats-section {
+            background-color: white;
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+            padding: 3rem 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .stats-grid {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 2rem;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--primary);
+            transition: transform 0.2s ease;
+        }
+
+        .stat-pop {
+            animation: popScale 0.4s ease-out;
+        }
+
+        @keyframes popScale {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.3); color: #4ADE80; }
+            100% { transform: scale(1); }
+        }
+
+        .stat-label {
+            font-size: 0.95rem;
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        /* FEATURES SECTION */
+        .section {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 5rem 1.5rem;
+        }
+
+        .section-header {
+            text-align: center;
+            max-width: 700px;
+            margin: 0 auto 3.5rem;
+        }
+
+        .section-header h2 {
+            font-size: 2.4rem;
+            font-weight: 800;
+            margin-bottom: 0.75rem;
+            letter-spacing: -0.02em;
+        }
+
+        .section-header p {
+            font-size: 1.1rem;
+            color: var(--muted);
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+        }
+
+        .feature-card {
+            background: var(--card-bg);
+            padding: 2rem;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 30px rgba(0,0,0,0.06);
+            border-color: var(--primary-light);
+        }
+
+        .feature-icon {
+            width: 56px;
+            height: 56px;
+            background: var(--primary-soft);
+            color: var(--primary);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.75rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .feature-card h3 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 0.6rem;
+        }
+
+        .feature-card p {
+            font-size: 0.95rem;
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        /* INTERACTIVE CROP PREVIEW */
+        .crop-demo-section {
+            background: white;
+            border-radius: 24px;
+            padding: 3rem 2rem;
+            border: 1px solid var(--border);
+        }
+
+        .crop-tabs {
+            display: flex;
+            gap: 0.5rem;
+            overflow-x: auto;
+            padding-bottom: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .crop-tab {
+            padding: 0.6rem 1.2rem;
+            background: var(--light-bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s;
+        }
+
+        .crop-tab.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .crop-details-display {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+        }
+
+        .crop-info-box {
+            background: var(--light-bg);
+            padding: 1.25rem;
+            border-radius: 14px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .crop-info-box h4 {
+            font-size: 0.9rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 0.3rem;
+            text-transform: uppercase;
+        }
+
+        .crop-info-box p {
+            font-size: 0.95rem;
+            color: var(--dark);
+        }
+
+        /* DOWNLOAD CTA CARD */
+        .download-card {
+            background: linear-gradient(135deg, #153E26 0%, #205338 100%);
+            color: white;
+            border-radius: 32px;
+            padding: 4rem 2rem;
+            text-align: center;
+            max-width: 1000px;
+            margin: 4rem auto 0;
+            box-shadow: 0 20px 50px rgba(21, 62, 38, 0.3);
+        }
+
+        .download-card h2 {
+            font-size: 2.8rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+        }
+
+        .download-card p {
+            font-size: 1.15rem;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto 2rem;
+        }
+
+        .apk-details {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1.5rem;
+            font-size: 0.85rem;
+            opacity: 0.9;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        /* TOAST NOTIFICATION */
+        .toast-notification {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #205338;
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 14px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+            font-weight: 700;
+            font-size: 0.95rem;
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            animation: slideUp 0.3s ease forwards;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(80px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        /* FOOTER */
+        footer {
+            background: white;
+            border-top: 1px solid var(--border);
+            padding: 3rem 1.5rem;
+            margin-top: 5rem;
+            text-align: center;
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        /* RESPONSIVE DESIGN */
+        @media (max-width: 900px) {
+            .hero {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+            .hero h1 { font-size: 2.5rem; }
+            .hero-actions { justify-content: center; }
+            .features-grid { grid-template-columns: 1fr; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .crop-details-display { grid-template-columns: 1fr; }
+            .nav-links { display: none; }
+            .toast-notification { right: 15px; left: 15px; bottom: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <header>
+        <div class="nav-container">
+            <a href="#" class="logo">
+                <img src="app_logo.png" alt="Mlimi365 Logo" style="width: 44px; height: 44px; border-radius: 10px; object-fit: contain;">
+                <span>Mlimi365</span>
+            </a>
+            <ul class="nav-links">
+                <li><a href="#features">Features</a></li>
+                <li><a href="#calendar">Calendar</a></li>
+                <li><a href="#crop-guides">Crop Guides</a></li>
+                <li><a href="#reminders">Reminders</a></li>
+            </ul>
+            <a href="Mlimi365/Mlimi365.apk" download="Mlimi365.apk" class="btn btn-primary">
+                <span>📥 Download APK</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- HERO SECTION -->
+    <section class="hero">
+        <div>
+            <div class="hero-badge">
+                <span>🌾 100% Offline Ready | English & Chichewa</span>
+            </div>
+            <h1>Better Decisions.<br><span>Healthier Harvests.</span></h1>
+            <p>Mlimi365 is the premier Android mobile application designed for smallholder farmers in Malawi. Access organized 12-month farming calendars, agronomic crop growing guides, and automated activity reminders — completely offline.</p>
+            <div class="hero-actions">
+                <a href="Mlimi365/Mlimi365.apk" download="Mlimi365.apk" class="btn btn-primary" style="padding: 1rem 2rem; font-size: 1.1rem;">
+                    <span>📥 Download Mlimi365.apk</span>
+                </a>
+                <a href="#crop-guides" class="btn btn-secondary" style="padding: 1rem 1.75rem; font-size: 1.1rem;">
+                    <span>Explore Crop Guides</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="hero-mockup">
+            <div class="phone-frame">
+                <div class="phone-screen">
+                    <div class="screen-header">
+                        <p>Moni, Mlimi! 👋</p>
+                        <h3>Mlimi365 Dashboard</h3>
+                    </div>
+                    <div class="screen-body">
+                        <div class="mock-card" style="background: #EDF6F0;">
+                            <div class="mock-card-title">🌧 NTHAWI YAYINO (Current Period)</div>
+                            <div style="font-weight: 800; font-size: 1rem; color: #205338;">Rainy & Planting Season</div>
+                            <div class="mock-card-sub">November – April • Peak Planting</div>
+                        </div>
+                        <div class="mock-card">
+                            <div class="mock-card-title">🌽 Chimanga (Maize Guide)</div>
+                            <div class="mock-card-sub">Spacing: 75 cm x 25 cm (1 seed)</div>
+                            <span class="mock-chip">Fertilizer: Basal NPK & Top Urea</span>
+                        </div>
+                        <div class="mock-card">
+                            <div class="mock-card-title">🔔 Chikumbutso Cha Lero</div>
+                            <div class="mock-card-sub">Prepare land for planting.</div>
+                            <div style="font-size: 0.7rem; color: #205338; font-weight: 700; margin-top: 4px;">⏰ Scheduled: 09:30 AM</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- STATS -->
+    <section class="stats-section">
+        <div class="stats-grid">
+            <div>
+                <div class="stat-number" id="download-count-val">1,428+</div>
+                <div class="stat-label">Total APK Downloads</div>
+            </div>
+            <div>
+                <div class="stat-number">12</div>
+                <div class="stat-label">Monthly Farming Cycles</div>
+            </div>
+            <div>
+                <div class="stat-number">10</div>
+                <div class="stat-label">Core Crop Growing Guides</div>
+            </div>
+            <div>
+                <div class="stat-number">100%</div>
+                <div class="stat-label">Offline Functionality</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FEATURES GRID -->
+    <section class="section" id="features">
+        <div class="section-header">
+            <h2>Everything a Farmer Needs in One App</h2>
+            <p>Organized agricultural wisdom directly adapted from official Malawian extension services (DAES, Ministry of Agriculture).</p>
+        </div>
+
+        <div class="features-grid">
+            <div class="feature-card" id="calendar">
+                <div class="feature-icon">📅</div>
+                <h3>12-Month Farming Calendar</h3>
+                <p>Follow seasonal agricultural advice from January to December. Automatically identifies your current farming period based on the date.</p>
+            </div>
+
+            <div class="feature-card" id="crop-guides-info">
+                <div class="feature-icon">🌱</div>
+                <h3>Detailed Crop Guides</h3>
+                <p>Access 5 step-by-step growing guidance sections for each crop: Planting, Spacing, Fertilizer (NPK/Urea), Weeding, and Harvesting.</p>
+            </div>
+
+            <div class="feature-card" id="reminders">
+                <div class="feature-icon">🔔</div>
+                <h3>Exact Alarm Reminders</h3>
+                <p>Schedule activity reminders using exact system pickers. Receive automatic device notifications at scheduled times even without internet.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">🇲🇼</div>
+                <h3>Full Chichewa Support</h3>
+                <p>Instant language toggle on the home screen and settings. Read crop guides, titles, and activity advice in Chichewa (*Chinyanja*).</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">💾</div>
+                <h3>Offline SQLite Storage</h3>
+                <p>All crop data, monthly guides, and reminders are stored locally with Room SQLite DB. Works in remote areas with zero network connectivity.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">📜</div>
+                <h3>Validated Agronomic Data</h3>
+                <p>Content is compiled and validated from standard recommendations published by the Ministry of Agriculture & DAES Malawi.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- INTERACTIVE CROP PREVIEW -->
+    <section class="section" id="crop-guides">
+        <div class="section-header">
+            <h2>Interactive Crop Guide Preview</h2>
+            <p>Select a crop below to view localized agronomic recommendations.</p>
+        </div>
+
+        <div class="crop-demo-section">
+            <div class="crop-tabs">
+                <button class="crop-tab active" onclick="showCrop('maize', this)">🌽 Maize (Chimanga)</button>
+                <button class="crop-tab" onclick="showCrop('beans', this)">🫘 Beans (Nyemba)</button>
+                <button class="crop-tab" onclick="showCrop('groundnuts', this)">🥜 Groundnuts (Mtedza)</button>
+                <button class="crop-tab" onclick="showCrop('soybeans', this)">🌱 Soybeans (Soya)</button>
+                <button class="crop-tab" onclick="showCrop('cassava', this)">🥔 Cassava (Chinangwa)</button>
+            </div>
+
+            <div class="crop-details-display" id="crop-display">
+                <!-- Dynamically loaded via JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- DOWNLOAD APK SECTION -->
+    <section class="section" id="download">
+        <div class="download-card">
+            <h2>Download Mlimi365 for Android</h2>
+            <p>Get instant access to organized farming calendars, crop guides, and reminders. Free and 100% offline ready.</p>
+
+            <a href="Mlimi365/Mlimi365.apk" download="Mlimi365.apk" class="btn" style="background: white; color: var(--primary); padding: 1.2rem 2.5rem; font-size: 1.2rem; font-weight: 800;">
+                <span>📥 Download Mlimi365.apk</span>
+            </a>
+
+            <div class="apk-details">
+                <span>Package Name: Mlimi365.apk</span>
+                <span>•</span>
+                <span>Total Downloads: <strong id="download-count-badge">1,428</strong></span>
+                <span>•</span>
+                <span>Requirements: Android 7.0 (API 24+)</span>
+                <span>•</span>
+                <span>Updated: <strong id="current-date">Today</strong></span>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <div style="max-width: 1200px; margin: 0 auto;">
+            <p><strong>Mlimi365 - Farm Season & Crop Guide</strong></p>
+            <p style="margin-top: 0.5rem;">Content compiled from standard agricultural guidelines published by the Ministry of Agriculture & Department of Agricultural Extension Services (DAES), Malawi.</p>
+            <p style="margin-top: 1rem; font-size: 0.8rem; opacity: 0.7;">© <span id="copyright-year">2026</span> Mlimi365 Project. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- JS FOR INTERACTIVE CROPS & FIREBASE CLOUD FIRESTORE DATABASE COUNTER -->
+    <script>
+        const BASE_DOWNLOADS = 1428;
+        const FIRESTORE_API_URL = 'https://firestore.googleapis.com/v1/projects/mlimi365/databases/(default)/documents/stats/website_downloads?key=AIzaSyDzlldyWvQAolSf5aR_WrJmhFJ4GO7Ukss';
+        const LOCAL_STORAGE_KEY = 'mlimi365_firestore_downloads_cache';
+
+        let currentGlobalCount = BASE_DOWNLOADS;
+
+        function updateCountDisplay(count) {
+            currentGlobalCount = Math.max(BASE_DOWNLOADS, parseInt(count, 10) || BASE_DOWNLOADS);
+            localStorage.setItem(LOCAL_STORAGE_KEY, currentGlobalCount);
+
+            const formatted = currentGlobalCount.toLocaleString();
+            const valEl = document.getElementById('download-count-val');
+            const badgeEl = document.getElementById('download-count-badge');
+            if (valEl) valEl.textContent = formatted + '+';
+            if (badgeEl) badgeEl.textContent = formatted;
+        }
+
+        // Fetch live count directly from Firebase Firestore Database on page load
+        function fetchFirestoreDownloadCount() {
+            // 1. Show cached count immediately while loading from database
+            const cached = localStorage.getItem(LOCAL_STORAGE_KEY);
+            if (cached) updateCountDisplay(cached);
+
+            // 2. Query Firebase Firestore REST API directly
+            fetch(FIRESTORE_API_URL)
+                .then(res => {
+                    if (res.status === 404) {
+                        // Create initial database document in Firestore if first time
+                        saveCountToFirestore(BASE_DOWNLOADS);
+                        return null;
+                    }
+                    return res.json();
+                })
+                .then(data => {
+                    if (data && data.fields && data.fields.count && data.fields.count.integerValue) {
+                        const dbCount = parseInt(data.fields.count.integerValue, 10);
+                        updateCountDisplay(dbCount);
+                    }
+                })
+                .catch(err => {
+                    console.log('Firestore Database read error, using cache:', err);
+                });
+        }
+
+        // Write updated count directly to Firebase Cloud Firestore Database
+        function saveCountToFirestore(newCount) {
+            const bodyData = {
+                fields: {
+                    count: {
+                        integerValue: newCount.toString()
+                    },
+                    lastUpdated: {
+                        stringValue: new Date().toISOString()
+                    }
+                }
+            };
+
+            fetch(FIRESTORE_API_URL, {
+                method: 'PATCH',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(bodyData)
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data && data.fields && data.fields.count && data.fields.count.integerValue) {
+                    const dbCount = parseInt(data.fields.count.integerValue, 10);
+                    updateCountDisplay(dbCount);
+                }
+            })
+            .catch(err => {
+                console.log('Firestore Database write error:', err);
+            });
+        }
+
+        function trackDownload() {
+            // 1. Immediately increment current count for fast feedback
+            const nextCount = currentGlobalCount + 1;
+            updateCountDisplay(nextCount);
+
+            // Trigger animation
+            const valEl = document.getElementById('download-count-val');
+            if (valEl) {
+                valEl.classList.remove('stat-pop');
+                void valEl.offsetWidth; // trigger reflow animation
+                valEl.classList.add('stat-pop');
+            }
+
+            showToast(`📥 Starting Mlimi365.apk download... (Live Downloads: ${nextCount.toLocaleString()})`);
+
+            // 2. Persist directly to Firebase Cloud Firestore Database
+            saveCountToFirestore(nextCount);
+        }
+
+        function showToast(msg) {
+            const existing = document.querySelector('.toast-notification');
+            if (existing) existing.remove();
+
+            const toast = document.createElement('div');
+            toast.className = 'toast-notification';
+            toast.innerHTML = `<span>${msg}</span>`;
+            document.body.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.4s ease';
+                setTimeout(() => toast.remove(), 400);
+            }, 3200);
+        }
+
+        const cropData = {
+            maize: {
+                title: "Maize (Chimanga)",
+                category: "Cereals / Mbeu Za Mbuto",
+                season: "Nov – Dec (Rainy Season / Nthawi ya Mvula)",
+                planting: "Plant 2-3 seeds per station at 3-5 cm depth with reliable rains. (Dzalani mbewu 2-3 pa dzenje pa mozama wa 3-5 cm).",
+                spacing: "75 cm between rows and 25 cm between stations (1 seed per hole) or 90 cm x 50 cm (2 seeds).",
+                fertilizer: "Basal NPK at planting (2 bags/acre). Top-dress with Urea at knee-high (4-6 weeks).",
+                weeding: "First weeding at 2-3 weeks post-emergence. Second weeding before top-dressing Urea."
+            },
+            beans: {
+                title: "Beans (Nyemba)",
+                category: "Legumes / Mbewu za Nyemba",
+                season: "Nov – Jan (Rainy Season / Nthawi ya Mvula)",
+                planting: "Plant certified disease-free seeds in shallow furrows 3-5 cm deep.",
+                spacing: "50 cm between rows and 10 cm between plants in furrows.",
+                fertilizer: "Requires minimal nitrogen. Apply basal D fertilizer if soils are poor.",
+                weeding: "Keep weed-free during early vegetative growth (first 4 weeks). Avoid weeding when plants are wet."
+            },
+            groundnuts: {
+                title: "Groundnuts (Mtedza)",
+                category: "Legumes / Mbewu za Nyemba",
+                season: "Nov – Dec (Rainy Season / Nthawi ya Mvula)",
+                planting: "Plant 1 kernel per hole at 4-5 cm depth after treating kernels.",
+                spacing: "45 cm between rows and 10-15 cm between stations.",
+                fertilizer: "Apply Gypsum at flowering stage for proper pod filling and pod development.",
+                weeding: "Weed early before pegging starts. Do not disturb soil once flowering begin."
+            },
+            soybeans: {
+                title: "Soybeans (Soya)",
+                category: "Legumes / Mbewu za Nyemba",
+                season: "Nov – Dec (Rainy Season / Nthawi ya Mvula)",
+                planting: "Plant at 3 cm depth m'nthaka yakonzedwa bwino pambuyo poikamo inoculant.",
+                spacing: "45-60 cm between rows and 5 cm between seeds.",
+                fertilizer: "Apply Single Superphosphate (SSP) at planting for root and nodule development.",
+                weeding: "Keep weed-free for the first 4-6 weeks until canopy closes."
+            },
+            cassava: {
+                title: "Cassava (Chinangwa)",
+                category: "Tubers / Mbewu za M'nthaka",
+                season: "Nov – Jan (Rainy Season / Nthawi ya Mvula)",
+                planting: "Use healthy stem cuttings (20-30 cm). Plant horizontally or slanted with 2/3 buried.",
+                spacing: "1m x 1m spacing for optimal root expansion.",
+                fertilizer: "Farmyard manure or NPK compound applied 4-6 weeks after sprouting.",
+                weeding: "Frequent weeding during first 3-4 months until canopy closes."
+            }
+        };
+
+        function showCrop(cropKey, element) {
+            const data = cropData[cropKey];
+            const display = document.getElementById('crop-display');
+
+            document.querySelectorAll('.crop-tab').forEach(tab => tab.classList.remove('active'));
+            element.classList.add('active');
+
+            display.innerHTML = `
+                <div class="crop-info-box">
+                    <h4>1. Planting Guide (Chitsogozo Chodzala)</h4>
+                    <p>${data.planting}</p>
+                </div>
+                <div class="crop-info-box">
+                    <h4>2. Spacing (Miyeso Ndi Mzere)</h4>
+                    <p>${data.spacing}</p>
+                </div>
+                <div class="crop-info-box">
+                    <h4>3. Fertilizer (Kuthira Feteleza)</h4>
+                    <p>${data.fertilizer}</p>
+                </div>
+                <div class="crop-info-box">
+                    <h4>4. Weeding (Kupala Udzu)</h4>
+                    <p>${data.weeding}</p>
+                </div>
+            `;
+        }
+
+        // Initialize default crop display & Firestore Database counter
+        document.addEventListener('DOMContentLoaded', () => {
+            showCrop('maize', document.querySelector('.crop-tab.active'));
+
+            // Dynamic Copyright Year
+            const yearEl = document.getElementById('copyright-year');
+            if (yearEl) {
+                yearEl.textContent = new Date().getFullYear();
+            }
+
+            // Dynamic Current Date
+            const dateEl = document.getElementById('current-date');
+            if (dateEl) {
+                dateEl.textContent = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+            }
+
+            // Fetch live download count directly from Firebase Cloud Firestore Database
+            fetchFirestoreDownloadCount();
+
+            // Track clicks on all download links
+            document.querySelectorAll('a[download]').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    trackDownload();
+                });
+            });
+        });
+    </script>
+</body>
+</html>

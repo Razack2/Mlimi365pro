@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -66,6 +67,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import com.example.mlimi365.model.FirebaseReminderRepository
+import com.example.mlimi365.utils.LanguageManager
 import com.example.mlimi365.utils.ReminderScheduler
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -75,12 +77,15 @@ private val HomeGreen = Color(0xFF205338)
 private val DarkText = Color(0xFF111827)
 private val MutedText = Color(0xFF64748B)
 
+private val CROP_OPTIONS = listOf("None", "Maize", "Beans", "Groundnuts", "Soybeans", "Cassava", "Sweet Potatoes", "Tomatoes", "Cabbage", "Carrots", "Sorghum")
+
 data class ReminderItem(
     val id: String,
     val title: String,
     val dateText: String,
     val isCompleted: Boolean,
     val timestampMillis: Long = 0L,
+    val relatedCrop: String = ""
 )
 
 private fun generateDefaultReminders(): List<ReminderItem> {
@@ -103,18 +108,18 @@ private fun generateDefaultReminders(): List<ReminderItem> {
     val (date14, ts14) = getReminderData(14)
 
     return listOf(
-        ReminderItem("1", "Prepare land for planting", date0, false, ts0),
-        ReminderItem("2", "Check for weeds", date3, false, ts3),
-        ReminderItem("3", "Apply fertilizer", date7, false, ts7),
-        ReminderItem("4", "Monitor for pests", date10, false, ts10),
-        ReminderItem("5", "First weeding", date14, false, ts14),
-        ReminderItem("6", "Clear post-harvest residues", "Completed recently", true, 0L)
+        ReminderItem("1", "Prepare land for planting", date0, false, ts0, "Maize"),
+        ReminderItem("2", "Check for weeds", date3, false, ts3, "Beans"),
+        ReminderItem("3", "Apply fertilizer", date7, false, ts7, "Maize"),
+        ReminderItem("4", "Monitor for pests", date10, false, ts10, "Soybeans"),
+        ReminderItem("5", "First weeding", date14, false, ts14, "Groundnuts"),
+        ReminderItem("6", "Clear post-harvest residues", "Completed recently", true, 0L, "")
     )
 }
 
 private fun saveRemindersToPrefs(context: Context, reminders: List<ReminderItem>) {
     val prefs = context.getSharedPreferences("mlimi365_reminders_prefs", Context.MODE_PRIVATE)
-    val set = reminders.map { "${it.id}:::${it.title}:::${it.dateText}:::${it.isCompleted}:::${it.timestampMillis}" }.toSet()
+    val set = reminders.map { "${it.id}:::${it.title}:::${it.dateText}:::${it.isCompleted}:::${it.timestampMillis}:::${it.relatedCrop}" }.toSet()
     prefs.edit().putStringSet("reminder_items_v2", set).apply()
 
     // Persist to local Room SQLite database for complete offline support and WorkManager
@@ -130,7 +135,8 @@ private fun saveRemindersToPrefs(context: Context, reminders: List<ReminderItem>
                     title = item.title,
                     dateText = item.dateText,
                     isCompleted = item.isCompleted,
-                    timestampMillis = item.timestampMillis
+                    timestampMillis = item.timestampMillis,
+                    relatedCrop = item.relatedCrop
                 )
             )
         }
@@ -153,7 +159,8 @@ private fun loadRemindersFromPrefs(context: Context): List<ReminderItem> {
                     title = parts[1],
                     dateText = parts[2],
                     isCompleted = parts[3].toBoolean(),
-                    timestampMillis = parts.getOrNull(4)?.toLongOrNull() ?: 0L
+                    timestampMillis = parts.getOrNull(4)?.toLongOrNull() ?: 0L,
+                    relatedCrop = parts.getOrNull(5) ?: ""
                 )
             } else null
         }
@@ -166,7 +173,7 @@ private fun loadRemindersFromPrefs(context: Context): List<ReminderItem> {
         val roomReminders = db.reminderDao().getAllReminders()
         if (roomReminders.isNotEmpty()) {
             val list = roomReminders.map {
-                ReminderItem(it.id, it.title, it.dateText, it.isCompleted, it.timestampMillis)
+                ReminderItem(it.id, it.title, it.dateText, it.isCompleted, it.timestampMillis, it.relatedCrop)
             }
             saveRemindersToPrefs(context, list)
             return list
@@ -184,7 +191,8 @@ private fun loadRemindersFromPrefs(context: Context): List<ReminderItem> {
 fun RemindersScreen(
     onHomeClick: () -> Unit = {},
     onCalendarClick: () -> Unit = {},
-    onSearchClick: () -> Unit = {}
+    onSearchClick: () -> Unit = {},
+    onCropClick: (String) -> Unit = {}
 ) {
     var selectedTab by remember { mutableStateOf(0) }
     val context = LocalContext.current
@@ -244,7 +252,7 @@ fun RemindersScreen(
         ) {
 
             Text(
-                text = "Reminders",
+                text = LanguageManager.getRemindersHeaderTitle(context),
                 fontSize = 24.sp,
                 fontWeight = FontWeight.ExtraBold,
                 color = DarkText
@@ -265,7 +273,7 @@ fun RemindersScreen(
             ) {
 
                 TabButton(
-                    text = "Upcoming",
+                    text = LanguageManager.getTabUpcoming(context),
                     selected = selectedTab == 0,
                     modifier = Modifier.weight(1f),
                     onClick = {
@@ -274,7 +282,7 @@ fun RemindersScreen(
                 )
 
                 TabButton(
-                    text = "Completed",
+                    text = LanguageManager.getTabCompleted(context),
                     selected = selectedTab == 1,
                     modifier = Modifier.weight(1f),
                     onClick = {
@@ -301,7 +309,8 @@ fun RemindersScreen(
                     reminder = reminder,
                     onClick = {
                         selectedReminder = reminder
-                    }
+                    },
+                    onCropClick = onCropClick
                 )
             }
 
@@ -315,9 +324,9 @@ fun RemindersScreen(
                     ) {
                         Text(
                             text = if (selectedTab == 0) {
-                                "No upcoming reminders"
+                                LanguageManager.getNoUpcoming(context)
                             } else {
-                                "No completed reminders"
+                                LanguageManager.getNoCompleted(context)
                             },
                             fontSize = 14.sp,
                             color = MutedText
@@ -363,7 +372,7 @@ fun RemindersScreen(
                 Spacer(modifier = Modifier.width(8.dp))
 
                 Text(
-                    text = "Add Reminder",
+                    text = LanguageManager.getAddReminderButton(context),
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Bold
                 )
@@ -384,13 +393,14 @@ fun RemindersScreen(
             onDismiss = {
                 showAddDialog = false
             },
-            onSave = { title, dateText, timestampMillis ->
+            onSave = { title, dateText, timestampMillis, relatedCrop ->
                 val newReminder = ReminderItem(
                     id = System.currentTimeMillis().toString(),
                     title = title,
                     dateText = dateText,
                     isCompleted = false,
-                    timestampMillis = timestampMillis
+                    timestampMillis = timestampMillis,
+                    relatedCrop = relatedCrop
                 )
 
                 reminders.add(newReminder)
@@ -461,8 +471,10 @@ fun RemindersScreen(
 @Composable
 private fun ReminderCard(
     reminder: ReminderItem,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    onCropClick: (String) -> Unit = {}
 ) {
+    val context = LocalContext.current
     Card(
         modifier = Modifier
             .fillMaxWidth()
@@ -529,6 +541,23 @@ private fun ReminderCard(
                         fontSize = 12.sp,
                         color = MutedText
                     )
+
+                    if (reminder.relatedCrop.isNotBlank()) {
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Box(
+                            modifier = Modifier
+                                .background(Color(0xFFEDF6F0), RoundedCornerShape(6.dp))
+                                .clickable { onCropClick(reminder.relatedCrop) }
+                                .padding(horizontal = 8.dp, vertical = 3.dp)
+                        ) {
+                            Text(
+                                text = "🌱 ${LanguageManager.getLocalizedCropName(context, reminder.relatedCrop)} Guide →",
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = HomeGreen
+                            )
+                        }
+                    }
                 }
             }
 
@@ -544,10 +573,11 @@ private fun ReminderCard(
 @Composable
 private fun ReminderDialog(
     onDismiss: () -> Unit,
-    onSave: (title: String, dateText: String, timestampMillis: Long) -> Unit
+    onSave: (title: String, dateText: String, timestampMillis: Long, relatedCrop: String) -> Unit
 ) {
     val context = LocalContext.current
     var title by remember { mutableStateOf("") }
+    var selectedCrop by remember { mutableStateOf("None") }
 
     val calendar = remember {
         Calendar.getInstance().apply {
@@ -606,7 +636,7 @@ private fun ReminderDialog(
         textContentColor = DarkText,
         title = {
             Text(
-                text = "Add Reminder",
+                text = LanguageManager.getAddReminderDialogTitle(context),
                 fontWeight = FontWeight.Bold,
                 color = DarkText
             )
@@ -617,7 +647,7 @@ private fun ReminderDialog(
                     value = title,
                     onValueChange = { title = it },
                     modifier = Modifier.fillMaxWidth(),
-                    label = { Text("Reminder Title") },
+                    label = { Text(LanguageManager.getReminderTitleFieldLabel(context)) },
                     placeholder = { Text("e.g. Apply fertilizer") },
                     singleLine = true,
                     colors = OutlinedTextFieldDefaults.colors(
@@ -635,7 +665,7 @@ private fun ReminderDialog(
                 Spacer(modifier = Modifier.height(14.dp))
 
                 Text(
-                    text = "Select Date & Time",
+                    text = LanguageManager.getSelectDateTimeLabel(context),
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Bold,
                     color = DarkText
@@ -705,7 +735,44 @@ private fun ReminderDialog(
                 Spacer(modifier = Modifier.height(10.dp))
 
                 Text(
-                    text = "Scheduled for: $formattedDateText",
+                    text = LanguageManager.getRelatedCropLabel(context),
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = DarkText
+                )
+
+                Spacer(modifier = Modifier.height(6.dp))
+
+                LazyRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    items(CROP_OPTIONS) { crop ->
+                        val isSelected = (selectedCrop == crop) || (crop == "None" && selectedCrop.isBlank())
+                        Box(
+                            modifier = Modifier
+                                .background(
+                                    color = if (isSelected) HomeGreen else Color(0xFFF1F5F9),
+                                    shape = RoundedCornerShape(8.dp)
+                                )
+                                .clickable {
+                                    selectedCrop = if (crop == "None") "" else crop
+                                }
+                                .padding(horizontal = 10.dp, vertical = 6.dp)
+                        ) {
+                            Text(
+                                text = if (crop == "None") "None" else LanguageManager.getLocalizedCropName(context, crop),
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = if (isSelected) Color.White else DarkText
+                            )
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(10.dp))
+
+                Text(
+                    text = "${LanguageManager.getScheduledForPrefix(context)} $formattedDateText",
                     fontSize = 13.sp,
                     color = HomeGreen,
                     fontWeight = FontWeight.Bold
@@ -716,7 +783,7 @@ private fun ReminderDialog(
             Button(
                 onClick = {
                     if (title.isNotBlank()) {
-                        onSave(title.trim(), formattedDateText, selectedTimeInMillis)
+                        onSave(title.trim(), formattedDateText, selectedTimeInMillis, if (selectedCrop == "None") "" else selectedCrop)
                     }
                 },
                 colors = ButtonDefaults.buttonColors(
@@ -724,12 +791,12 @@ private fun ReminderDialog(
                     contentColor = Color.White
                 )
             ) {
-                Text(text = "Add Reminder", fontWeight = FontWeight.Bold, color = Color.White)
+                Text(text = LanguageManager.getAddReminderButton(context), fontWeight = FontWeight.Bold, color = Color.White)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel", color = HomeGreen, fontWeight = FontWeight.Bold)
+                Text(LanguageManager.getCancelButton(context), color = HomeGreen, fontWeight = FontWeight.Bold)
             }
         }
     )
@@ -745,6 +812,7 @@ private fun ReminderEditDialog(
 ) {
     val context = LocalContext.current
     var title by remember(reminder.id) { mutableStateOf(reminder.title) }
+    var selectedCrop by remember(reminder.id) { mutableStateOf(reminder.relatedCrop.ifBlank { "None" }) }
 
     val calendar = remember(reminder.id) {
         Calendar.getInstance().apply {
@@ -815,7 +883,7 @@ private fun ReminderEditDialog(
         textContentColor = DarkText,
         title = {
             Text(
-                text = "Edit Reminder",
+                text = LanguageManager.getEditReminderDialogTitle(context),
                 fontWeight = FontWeight.Bold,
                 color = DarkText
             )
@@ -826,7 +894,7 @@ private fun ReminderEditDialog(
                     value = title,
                     onValueChange = { title = it },
                     modifier = Modifier.fillMaxWidth(),
-                    label = { Text("Reminder Title") },
+                    label = { Text(LanguageManager.getReminderTitleFieldLabel(context)) },
                     singleLine = true,
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedTextColor = DarkText,
@@ -843,7 +911,7 @@ private fun ReminderEditDialog(
                 Spacer(modifier = Modifier.height(14.dp))
 
                 Text(
-                    text = "Select Date & Time",
+                    text = LanguageManager.getSelectDateTimeLabel(context),
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Bold,
                     color = DarkText
@@ -913,7 +981,44 @@ private fun ReminderEditDialog(
                 Spacer(modifier = Modifier.height(10.dp))
 
                 Text(
-                    text = "Scheduled for: $formattedDateText",
+                    text = LanguageManager.getRelatedCropLabel(context),
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = DarkText
+                )
+
+                Spacer(modifier = Modifier.height(6.dp))
+
+                LazyRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    items(CROP_OPTIONS) { crop ->
+                        val isSelected = (selectedCrop == crop) || (crop == "None" && selectedCrop.isBlank())
+                        Box(
+                            modifier = Modifier
+                                .background(
+                                    color = if (isSelected) HomeGreen else Color(0xFFF1F5F9),
+                                    shape = RoundedCornerShape(8.dp)
+                                )
+                                .clickable {
+                                    selectedCrop = if (crop == "None") "" else crop
+                                }
+                                .padding(horizontal = 10.dp, vertical = 6.dp)
+                        ) {
+                            Text(
+                                text = if (crop == "None") "None" else LanguageManager.getLocalizedCropName(context, crop),
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = if (isSelected) Color.White else DarkText
+                            )
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(10.dp))
+
+                Text(
+                    text = "${LanguageManager.getScheduledForPrefix(context)} $formattedDateText",
                     fontSize = 13.sp,
                     color = HomeGreen,
                     fontWeight = FontWeight.Bold
@@ -938,9 +1043,9 @@ private fun ReminderEditDialog(
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = if (reminder.isCompleted) {
-                            "Mark as Upcoming"
+                            LanguageManager.getMarkUpcomingButton(context)
                         } else {
-                            "Mark as Completed"
+                            LanguageManager.getMarkCompletedButton(context)
                         },
                         color = HomeGreen,
                         fontWeight = FontWeight.Bold
@@ -965,7 +1070,7 @@ private fun ReminderEditDialog(
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = "Delete Reminder",
+                        text = LanguageManager.getDeleteReminderButton(context),
                         color = redColor,
                         fontWeight = FontWeight.Bold
                     )
@@ -980,7 +1085,8 @@ private fun ReminderEditDialog(
                             reminder.copy(
                                 title = title.trim(),
                                 dateText = formattedDateText,
-                                timestampMillis = selectedTimeInMillis
+                                timestampMillis = selectedTimeInMillis,
+                                relatedCrop = if (selectedCrop == "None") "" else selectedCrop
                             )
                         )
                     }
@@ -991,7 +1097,7 @@ private fun ReminderEditDialog(
                 )
             ) {
                 Text(
-                    text = "Save Changes",
+                    text = LanguageManager.getSaveChangesButton(context),
                     fontWeight = FontWeight.Bold,
                     color = Color.White
                 )
@@ -999,7 +1105,7 @@ private fun ReminderEditDialog(
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel", color = HomeGreen, fontWeight = FontWeight.Bold)
+                Text(LanguageManager.getCancelButton(context), color = HomeGreen, fontWeight = FontWeight.Bold)
             }
         }
     )
@@ -1050,7 +1156,7 @@ private fun RemindersBottomNavigation(
     onSearchClick: () -> Unit,
     onReminderClick: () -> Unit
 ) {
-
+    val context = LocalContext.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -1066,28 +1172,28 @@ private fun RemindersBottomNavigation(
 
         NavigationItem(
             icon = Icons.Default.Home,
-            label = "Home",
+            label = LanguageManager.getHomeNavLabel(context),
             active = false,
             onClick = onHomeClick
         )
 
         NavigationItem(
             icon = Icons.Default.CalendarMonth,
-            label = "Calendar",
+            label = LanguageManager.getCalendarNavLabel(context),
             active = false,
             onClick = onCalendarClick
         )
 
         NavigationItem(
             icon = Icons.Default.Search,
-            label = "Search",
+            label = LanguageManager.getSearchNavLabel(context),
             active = false,
             onClick = onSearchClick
         )
 
         NavigationItem(
             icon = Icons.Default.Notifications,
-            label = "Reminders",
+            label = LanguageManager.getRemindersNavLabel(context),
             active = true,
             onClick = onReminderClick
         )
