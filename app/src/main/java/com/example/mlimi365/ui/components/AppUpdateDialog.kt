@@ -1,11 +1,7 @@
 package com.example.mlimi365.ui.components
 
-import android.app.DownloadManager
-import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.content.IntentFilter
-import android.net.Uri
 import android.widget.Toast
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -21,6 +17,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -30,11 +27,17 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
 import com.example.mlimi365.model.AppUpdateRepository
 import com.example.mlimi365.model.AppVersionInfo
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
 
 @Composable
 fun AppUpdateDialog() {
     val context = LocalContext.current
+    val coroutineScope = rememberCoroutineScope()
     var latestVersion by remember { mutableStateOf<AppVersionInfo?>(null) }
     var showDialog by remember { mutableStateOf(false) }
     var isDownloading by remember { mutableStateOf(false) }
@@ -79,7 +82,7 @@ fun AppUpdateDialog() {
                         Spacer(modifier = Modifier.height(16.dp))
                         LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                         Spacer(modifier = Modifier.height(4.dp))
-                        Text(text = "Downloading system update APK...", fontSize = 12.sp)
+                        Text(text = "Downloading update APK...", fontSize = 12.sp)
                     }
                 }
             },
@@ -94,10 +97,13 @@ fun AppUpdateDialog() {
                         }
 
                         isDownloading = true
-                        downloadAndInstallApk(context, apkUrl) { success, msg ->
+                        coroutineScope.launch {
+                            val downloadedFile = downloadApkFile(context, apkUrl)
                             isDownloading = false
-                            if (!success) {
-                                Toast.makeText(context, msg ?: "Download failed", Toast.LENGTH_LONG).show()
+                            if (downloadedFile != null && downloadedFile.exists()) {
+                                installApk(context, downloadedFile)
+                            } else {
+                                Toast.makeText(context, "Failed to download update APK.", Toast.LENGTH_LONG).show()
                             }
                         }
                     },
@@ -120,50 +126,32 @@ fun AppUpdateDialog() {
     }
 }
 
-private fun downloadAndInstallApk(context: Context, url: String, onResult: (Boolean, String?) -> Unit) {
+private suspend fun downloadApkFile(context: Context, urlString: String): File? = withContext(Dispatchers.IO) {
     try {
-        val destinationFile = File(context.cacheDir, "Mlimi365_update.apk")
-        if (destinationFile.exists()) {
-            destinationFile.delete()
+        val url = URL(urlString)
+        val connection = url.openConnection() as HttpURLConnection
+        connection.connectTimeout = 15000
+        connection.readTimeout = 15000
+        connection.connect()
+
+        if (connection.responseCode != HttpURLConnection.HTTP_OK) {
+            return@withContext null
         }
 
-        val request = DownloadManager.Request(Uri.parse(url))
-            .setTitle("Mlimi365 System Update")
-            .setDescription("Downloading latest system APK update...")
-            .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
-            .setDestinationUri(Uri.fromFile(destinationFile))
-            .setAllowedOverMetered(true)
-            .setAllowedOverRoaming(true)
+        val file = File(context.cacheDir, "Mlimi365_update.apk")
+        if (file.exists()) {
+            file.delete()
+        }
 
-        val downloadManager = context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
-        val downloadId = downloadManager.enqueue(request)
-
-        val onComplete = object : BroadcastReceiver() {
-            override fun onReceive(ctxt: Context, intent: Intent) {
-                val id = intent.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1)
-                if (id == downloadId) {
-                    try {
-                        context.unregisterReceiver(this)
-                    } catch (e: Exception) {}
-
-                    if (destinationFile.exists()) {
-                        installApk(context, destinationFile)
-                        onResult(true, null)
-                    } else {
-                        onResult(false, "Downloaded APK file not found.")
-                    }
-                }
+        connection.inputStream.use { input ->
+            file.outputStream().use { output ->
+                input.copyTo(output)
             }
         }
-
-        context.registerReceiver(
-            onComplete,
-            IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE),
-            Context.RECEIVER_EXPORTED
-        )
+        file
     } catch (e: Exception) {
         e.printStackTrace()
-        onResult(false, e.localizedMessage ?: "Failed to start download.")
+        null
     }
 }
 
