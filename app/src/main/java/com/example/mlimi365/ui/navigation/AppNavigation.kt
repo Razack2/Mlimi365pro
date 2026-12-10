@@ -15,6 +15,7 @@ import androidx.navigation.navArgument
 import com.example.mlimi365.model.FirebaseAuthRepository
 import com.example.mlimi365.model.FirebaseReminderRepository
 import com.example.mlimi365.ui.components.ConnectivityBanner
+import com.example.mlimi365.ui.components.AppUpdateDialog
 import com.example.mlimi365.ui.screens.AdminPanelScreen
 import com.example.mlimi365.ui.screens.CalendarScreen
 import com.example.mlimi365.ui.screens.CropDetailScreen
@@ -54,6 +55,7 @@ fun AppNavigation() {
         )
 
         Box(modifier = Modifier.weight(1f)) {
+            AppUpdateDialog()
             NavHost(
                 navController = navController,
                 startDestination = "splash",
