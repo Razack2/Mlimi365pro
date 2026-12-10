@@ -17,7 +17,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -41,12 +41,14 @@ fun AppUpdateDialog() {
 
     val currentVersionCode = remember { AppUpdateRepository.getCurrentAppVersionCode(context) }
 
-    LaunchedEffect(Unit) {
-        val remote = AppUpdateRepository.fetchLatestVersion()
-        if (remote != null && remote.versionCode > currentVersionCode) {
-            latestVersion = remote
-            showDialog = true
+    DisposableEffect(Unit) {
+        AppUpdateRepository.observeLatestVersion { remote ->
+            if (remote.versionCode > currentVersionCode) {
+                latestVersion = remote
+                showDialog = true
+            }
         }
+        onDispose {}
     }
 
     if (showDialog && latestVersion != null) {
@@ -60,14 +62,14 @@ fun AppUpdateDialog() {
             },
             title = {
                 Text(
-                    text = "🚀 New Update Available (${info.versionName})",
+                    text = "🚀 System Update Available (${info.versionName})",
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold
                 )
             },
             text = {
                 Column {
-                    Text(text = "A new version of Mlimi365 APK is available with new changes and improvements.")
+                    Text(text = "A new system-wide update for Mlimi365 has been published by the admin.")
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
                         text = "What's New:\n${info.releaseNotes}",
@@ -77,7 +79,7 @@ fun AppUpdateDialog() {
                         Spacer(modifier = Modifier.height(16.dp))
                         LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                         Spacer(modifier = Modifier.height(4.dp))
-                        Text(text = "Downloading update APK...", fontSize = 12.sp)
+                        Text(text = "Downloading system update APK...", fontSize = 12.sp)
                     }
                 }
             },
@@ -122,8 +124,8 @@ private fun downloadAndInstallApk(context: Context, url: String, onResult: (Bool
         }
 
         val request = DownloadManager.Request(Uri.parse(url))
-            .setTitle("Mlimi365 Update")
-            .setDescription("Downloading latest APK update...")
+            .setTitle("Mlimi365 System Update")
+            .setDescription("Downloading latest system APK update...")
             .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
             .setDestinationUri(Uri.fromFile(destinationFile))
             .setAllowedOverMetered(true)

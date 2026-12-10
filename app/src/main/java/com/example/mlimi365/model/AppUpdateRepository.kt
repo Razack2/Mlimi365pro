@@ -35,6 +35,22 @@ object AppUpdateRepository {
         }
     }
 
+    fun observeLatestVersion(onUpdate: (AppVersionInfo) -> Unit) {
+        firestore.collection("settings").document("app_version")
+            .addSnapshotListener { snapshot, _ ->
+                if (snapshot != null && snapshot.exists()) {
+                    val info = AppVersionInfo(
+                        versionCode = (snapshot.getLong("versionCode") ?: 1).toInt(),
+                        versionName = snapshot.getString("versionName") ?: "1.0",
+                        apkUrl = snapshot.getString("apkUrl") ?: "",
+                        releaseNotes = snapshot.getString("releaseNotes") ?: "New update available.",
+                        isMandatory = snapshot.getBoolean("isMandatory") ?: false
+                    )
+                    onUpdate(info)
+                }
+            }
+    }
+
     fun publishAppVersion(
         versionCode: Int,
         versionName: String,
@@ -54,10 +70,10 @@ object AppUpdateRepository {
         firestore.collection("settings").document("app_version")
             .set(data)
             .addOnSuccessListener {
-                onResult(true, "App version published successfully to cloud!")
+                onResult(true, "System-wide update broadcasted successfully to all users!")
             }
             .addOnFailureListener { e ->
-                onResult(false, e.localizedMessage ?: "Failed to publish app version.")
+                onResult(false, e.localizedMessage ?: "Failed to publish system update.")
             }
     }
 
