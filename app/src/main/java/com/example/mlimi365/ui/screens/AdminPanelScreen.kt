@@ -383,82 +383,68 @@ fun AdminPanelScreen(
                 }
             }
             5 -> {
-                // App Version & Update Publishing
+                // Compact App Version & Update Publishing
                 var newVersionCode by remember { mutableStateOf("2") }
                 var newVersionName by remember { mutableStateOf("1.1") }
-                var newApkUrl by remember { mutableStateOf("https://raw.githubusercontent.com/mlimi365/Mlimi365/main/website/Mlimi365/Mlimi365.apk") }
-                var newReleaseNotes by remember { mutableStateOf("Performance enhancements and new bug fixes.") }
-                var isMandatory by remember { mutableStateOf(false) }
 
-                Column(
+                Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .verticalScroll(rememberScrollState())
                         .padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                    contentAlignment = Alignment.Center
                 ) {
-                    Text("Publish New APK Version", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = DarkText)
-                    Text("When you make changes to the APK, update the version details here so all users are prompted to update when opening the app.", fontSize = 13.sp, color = MutedText)
-
-                    OutlinedTextField(
-                        value = newVersionCode,
-                        onValueChange = { newVersionCode = it },
-                        label = { Text("Version Code (e.g. 2)") },
+                    Card(
                         modifier = Modifier.fillMaxWidth(),
-                        singleLine = true,
-                        shape = RoundedCornerShape(12.dp)
-                    )
-
-                    OutlinedTextField(
-                        value = newVersionName,
-                        onValueChange = { newVersionName = it },
-                        label = { Text("Version Name (e.g. 1.1)") },
-                        modifier = Modifier.fillMaxWidth(),
-                        singleLine = true,
-                        shape = RoundedCornerShape(12.dp)
-                    )
-
-                    OutlinedTextField(
-                        value = newApkUrl,
-                        onValueChange = { newApkUrl = it },
-                        label = { Text("APK Download URL") },
-                        modifier = Modifier.fillMaxWidth(),
-                        singleLine = true,
-                        shape = RoundedCornerShape(12.dp)
-                    )
-
-                    OutlinedTextField(
-                        value = newReleaseNotes,
-                        onValueChange = { newReleaseNotes = it },
-                        label = { Text("Release Notes / What's New") },
-                        modifier = Modifier.fillMaxWidth(),
-                        minLines = 3,
-                        shape = RoundedCornerShape(12.dp)
-                    )
-
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        RadioButton(selected = isMandatory, onClick = { isMandatory = !isMandatory })
-                        Text("Mandatory Update (Force user to update)", fontSize = 14.sp, color = DarkText, modifier = Modifier.clickable { isMandatory = !isMandatory })
-                    }
-
-                    Button(
-                        onClick = {
-                            val code = newVersionCode.toIntOrNull() ?: 1
-                            AppUpdateRepository.publishAppVersion(
-                                versionCode = code,
-                                versionName = newVersionName,
-                                apkUrl = newApkUrl,
-                                releaseNotes = newReleaseNotes,
-                                isMandatory = isMandatory
-                            ) { success, msg ->
-                                Toast.makeText(context, msg ?: (if (success) "Published!" else "Failed"), Toast.LENGTH_SHORT).show()
-                            }
-                        },
-                        modifier = Modifier.fillMaxWidth().height(50.dp),
-                        shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = AdminGreen)
+                        shape = RoundedCornerShape(16.dp),
+                        colors = CardDefaults.cardColors(containerColor = Color.White),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
                     ) {
-                        Text("Publish Update to All Users", fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                        Column(
+                            modifier = Modifier.padding(20.dp),
+                            verticalArrangement = Arrangement.spacedBy(16.dp)
+                        ) {
+                            Text("🚀 Publish New System Update", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = DarkText)
+                            Text("Enter the new version and version name below. All users across the system will instantly be prompted to update.", fontSize = 13.sp, color = MutedText)
+
+                            OutlinedTextField(
+                                value = newVersionCode,
+                                onValueChange = { newVersionCode = it },
+                                label = { Text("Version Code (e.g. 2)") },
+                                modifier = Modifier.fillMaxWidth(),
+                                singleLine = true,
+                                shape = RoundedCornerShape(12.dp)
+                            )
+
+                            OutlinedTextField(
+                                value = newVersionName,
+                                onValueChange = { newVersionName = it },
+                                label = { Text("Version Name (e.g. 1.1)") },
+                                modifier = Modifier.fillMaxWidth(),
+                                singleLine = true,
+                                shape = RoundedCornerShape(12.dp)
+                            )
+
+                            Button(
+                                onClick = {
+                                    val code = newVersionCode.toIntOrNull() ?: 1
+                                    val defaultUrl = "https://raw.githubusercontent.com/mlimi365/Mlimi365/main/website/Mlimi365/Mlimi365.apk"
+                                    AppUpdateRepository.publishAppVersion(
+                                        versionCode = code,
+                                        versionName = newVersionName,
+                                        apkUrl = defaultUrl,
+                                        releaseNotes = "New update available ($newVersionName). Please update to get the latest features and changes.",
+                                        isMandatory = false
+                                    ) { success, msg ->
+                                        Toast.makeText(context, msg ?: (if (success) "Published!" else "Failed"), Toast.LENGTH_SHORT).show()
+                                    }
+                                },
+                                modifier = Modifier.fillMaxWidth().height(50.dp),
+                                shape = RoundedCornerShape(12.dp),
+                                colors = ButtonDefaults.buttonColors(containerColor = AdminGreen)
+                            ) {
+                                Text("Publish Update to All Users", fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                            }
+                        }
                     }
                 }
             }

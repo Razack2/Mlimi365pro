@@ -86,9 +86,13 @@ fun AppUpdateDialog() {
             confirmButton = {
                 Button(
                     onClick = {
-                        val apkUrl = info.apkUrl.ifEmpty {
+                        val rawUrl = info.apkUrl.trim()
+                        val apkUrl = if (rawUrl.isEmpty() || !rawUrl.startsWith("http", ignoreCase = true)) {
                             "https://raw.githubusercontent.com/mlimi365/Mlimi365/main/website/Mlimi365/Mlimi365.apk"
+                        } else {
+                            rawUrl
                         }
+
                         isDownloading = true
                         downloadAndInstallApk(context, apkUrl) { success, msg ->
                             isDownloading = false
