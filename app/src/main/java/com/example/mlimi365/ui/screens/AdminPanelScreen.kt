@@ -36,7 +36,11 @@ import androidx.compose.material.icons.filled.Receipt
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.VideoLibrary
 import androidx.compose.material.icons.filled.CloudUpload
+import androidx.compose.material.icons.filled.QuestionAnswer
+import androidx.compose.material.icons.filled.EmojiEvents
 import com.example.mlimi365.model.AppUpdateRepository
+import com.example.mlimi365.model.QuizItem
+import com.example.mlimi365.model.SuccessStoryItem
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -92,6 +96,8 @@ fun AdminPanelScreen(
     val cropList = remember { mutableStateListOf<CropGuide>().apply { addAll(OfflineFarmingRepository.crops) } }
     val videoList = remember { mutableStateListOf<FarmingVideo>().apply { addAll(OfflineFarmingRepository.videos) } }
     val pdfList = remember { mutableStateListOf<FarmingPdf>().apply { addAll(OfflineFarmingRepository.pdfs) } }
+    val quizList = remember { mutableStateListOf<QuizItem>().apply { addAll(OfflineFarmingRepository.quizzes) } }
+    val successStoryList = remember { mutableStateListOf<SuccessStoryItem>().apply { addAll(OfflineFarmingRepository.successStories) } }
 
     var userSearchQuery by remember { mutableStateOf("") }
 
@@ -105,6 +111,12 @@ fun AdminPanelScreen(
 
     var showPdfDialog by remember { mutableStateOf(false) }
     var editingPdf by remember { mutableStateOf<FarmingPdf?>(null) }
+
+    var showQuizDialog by remember { mutableStateOf(false) }
+    var editingQuiz by remember { mutableStateOf<QuizItem?>(null) }
+
+    var showStoryDialog by remember { mutableStateOf(false) }
+    var editingStory by remember { mutableStateOf<SuccessStoryItem?>(null) }
 
     var showUserDialog by remember { mutableStateOf(false) }
     var editingUser by remember { mutableStateOf<Map<String, Any>?>(null) }
@@ -125,8 +137,14 @@ fun AdminPanelScreen(
         cropList.clear(); cropList.addAll(OfflineFarmingRepository.crops)
         videoList.clear(); videoList.addAll(OfflineFarmingRepository.videos)
         pdfList.clear(); pdfList.addAll(OfflineFarmingRepository.pdfs)
+        quizList.clear(); quizList.addAll(OfflineFarmingRepository.quizzes)
+        successStoryList.clear(); successStoryList.addAll(OfflineFarmingRepository.successStories)
         refreshUsers()
         refreshPayments()
+        OfflineFarmingRepository.fetchCommunityContentFromFirestore {
+            quizList.clear(); quizList.addAll(OfflineFarmingRepository.quizzes)
+            successStoryList.clear(); successStoryList.addAll(OfflineFarmingRepository.successStories)
+        }
     }
 
     LaunchedEffect(Unit) {
@@ -208,6 +226,22 @@ fun AdminPanelScreen(
                     Icon(Icons.Default.CloudUpload, contentDescription = null, modifier = Modifier.size(14.dp))
                     Spacer(modifier = Modifier.width(3.dp))
                     Text("Updates", fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                }
+            }
+
+            Tab(selected = selectedTab == 6, onClick = { selectedTab = 6 }) {
+                Row(modifier = Modifier.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.QuestionAnswer, contentDescription = null, modifier = Modifier.size(14.dp))
+                    Spacer(modifier = Modifier.width(3.dp))
+                    Text("Quizzes", fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                }
+            }
+
+            Tab(selected = selectedTab == 7, onClick = { selectedTab = 7 }) {
+                Row(modifier = Modifier.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.EmojiEvents, contentDescription = null, modifier = Modifier.size(14.dp))
+                    Spacer(modifier = Modifier.width(3.dp))
+                    Text("Stories", fontWeight = FontWeight.Bold, fontSize = 11.sp)
                 }
             }
         }
@@ -448,6 +482,76 @@ fun AdminPanelScreen(
                     }
                 }
             }
+            6 -> {
+                // Quizzes Management
+                Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        Text("Farming Quizzes (${quizList.size})", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = DarkText)
+                        Button(onClick = { editingQuiz = null; showQuizDialog = true }, shape = RoundedCornerShape(12.dp), colors = ButtonDefaults.buttonColors(containerColor = AdminGreen)) {
+                            Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text("Add Quiz", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(10.dp))
+
+                    if (quizList.isEmpty()) {
+                        Box(modifier = Modifier.fillMaxWidth().padding(30.dp), contentAlignment = Alignment.Center) {
+                            Text("No quizzes posted yet.", color = MutedText, fontSize = 14.sp)
+                        }
+                    } else {
+                        LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            items(quizList) { quiz ->
+                                AdminQuizCard(
+                                    quiz = quiz,
+                                    onEdit = { editingQuiz = quiz; showQuizDialog = true },
+                                    onDelete = {
+                                        OfflineFarmingRepository.removeQuiz(quiz.id)
+                                        refreshAll()
+                                        Toast.makeText(context, "Quiz removed.", Toast.LENGTH_SHORT).show()
+                                    }
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+            7 -> {
+                // Success Stories Management
+                Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        Text("Success Stories (${successStoryList.size})", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = DarkText)
+                        Button(onClick = { editingStory = null; showStoryDialog = true }, shape = RoundedCornerShape(12.dp), colors = ButtonDefaults.buttonColors(containerColor = AdminGreen)) {
+                            Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text("Add Story", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(10.dp))
+
+                    if (successStoryList.isEmpty()) {
+                        Box(modifier = Modifier.fillMaxWidth().padding(30.dp), contentAlignment = Alignment.Center) {
+                            Text("No success stories posted yet.", color = MutedText, fontSize = 14.sp)
+                        }
+                    } else {
+                        LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            items(successStoryList) { story ->
+                                AdminSuccessStoryCard(
+                                    story = story,
+                                    onEdit = { editingStory = story; showStoryDialog = true },
+                                    onDelete = {
+                                        OfflineFarmingRepository.removeSuccessStory(story.id)
+                                        refreshAll()
+                                        Toast.makeText(context, "Success story removed.", Toast.LENGTH_SHORT).show()
+                                    }
+                                )
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 
@@ -460,6 +564,32 @@ fun AdminPanelScreen(
                 OfflineFarmingRepository.addOrUpdateCrop(updated, context)
                 refreshAll()
                 showCropDialog = false
+            }
+        )
+    }
+
+    if (showQuizDialog) {
+        QuizEditorDialog(
+            quizToEdit = editingQuiz,
+            onDismiss = { showQuizDialog = false },
+            onSave = { updated ->
+                OfflineFarmingRepository.addOrUpdateQuiz(updated)
+                refreshAll()
+                showQuizDialog = false
+                Toast.makeText(context, "Quiz saved successfully!", Toast.LENGTH_SHORT).show()
+            }
+        )
+    }
+
+    if (showStoryDialog) {
+        SuccessStoryEditorDialog(
+            storyToEdit = editingStory,
+            onDismiss = { showStoryDialog = false },
+            onSave = { updated ->
+                OfflineFarmingRepository.addOrUpdateSuccessStory(updated)
+                refreshAll()
+                showStoryDialog = false
+                Toast.makeText(context, "Success story saved successfully!", Toast.LENGTH_SHORT).show()
             }
         )
     }
@@ -1030,4 +1160,139 @@ private fun PdfEditorDialog(pdfToEdit: FarmingPdf?, onDismiss: () -> Unit, onSav
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
     )
+}
+
+@Composable
+private fun QuizEditorDialog(
+    quizToEdit: QuizItem?,
+    onDismiss: () -> Unit,
+    onSave: (QuizItem) -> Unit
+) {
+    var question by remember { mutableStateOf(quizToEdit?.question ?: "") }
+    var optA by remember { mutableStateOf(quizToEdit?.optionA ?: "") }
+    var optB by remember { mutableStateOf(quizToEdit?.optionB ?: "") }
+    var optC by remember { mutableStateOf(quizToEdit?.optionC ?: "") }
+    var optD by remember { mutableStateOf(quizToEdit?.optionD ?: "") }
+    var correctIndexStr by remember { mutableStateOf(quizToEdit?.correctAnswerIndex?.toString() ?: "0") }
+    var explanation by remember { mutableStateOf(quizToEdit?.explanation ?: "") }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(if (quizToEdit == null) "Add Quiz" else "Edit Quiz", fontWeight = FontWeight.Bold) },
+        text = {
+            Column(
+                modifier = Modifier
+                    .verticalScroll(rememberScrollState())
+                    .fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                OutlinedTextField(value = question, onValueChange = { question = it }, label = { Text("Question") }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(10.dp))
+                OutlinedTextField(value = optA, onValueChange = { optA = it }, label = { Text("Option A") }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(10.dp))
+                OutlinedTextField(value = optB, onValueChange = { optB = it }, label = { Text("Option B") }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(10.dp))
+                OutlinedTextField(value = optC, onValueChange = { optC = it }, label = { Text("Option C") }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(10.dp))
+                OutlinedTextField(value = optD, onValueChange = { optD = it }, label = { Text("Option D") }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(10.dp))
+                OutlinedTextField(value = correctIndexStr, onValueChange = { correctIndexStr = it }, label = { Text("Correct Answer Index (0=A, 1=B, 2=C, 3=D)") }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(10.dp))
+                OutlinedTextField(value = explanation, onValueChange = { explanation = it }, label = { Text("Explanation") }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(10.dp))
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = {
+                    val id = quizToEdit?.id ?: "quiz_${System.currentTimeMillis()}"
+                    val cIdx = correctIndexStr.toIntOrNull() ?: 0
+                    onSave(QuizItem(id, question, optA, optB, optC, optD, cIdx, explanation))
+                },
+                colors = ButtonDefaults.buttonColors(containerColor = AdminGreen)
+            ) {
+                Text("Save Quiz", color = Color.White)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("Cancel") }
+        }
+    )
+}
+
+@Composable
+private fun SuccessStoryEditorDialog(
+    storyToEdit: SuccessStoryItem?,
+    onDismiss: () -> Unit,
+    onSave: (SuccessStoryItem) -> Unit
+) {
+    var farmerName by remember { mutableStateOf(storyToEdit?.farmerName ?: "") }
+    var location by remember { mutableStateOf(storyToEdit?.location ?: "") }
+    var storyText by remember { mutableStateOf(storyToEdit?.storyText ?: "") }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(if (storyToEdit == null) "Add Success Story" else "Edit Success Story", fontWeight = FontWeight.Bold) },
+        text = {
+            Column(
+                modifier = Modifier
+                    .verticalScroll(rememberScrollState())
+                    .fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                OutlinedTextField(value = farmerName, onValueChange = { farmerName = it }, label = { Text("Farmer Name") }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(10.dp))
+                OutlinedTextField(value = location, onValueChange = { location = it }, label = { Text("Location / District") }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(10.dp))
+                OutlinedTextField(value = storyText, onValueChange = { storyText = it }, label = { Text("Success Story Content") }, modifier = Modifier.fillMaxWidth(), minLines = 4, shape = RoundedCornerShape(10.dp))
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = {
+                    val id = storyToEdit?.id ?: "story_${System.currentTimeMillis()}"
+                    onSave(SuccessStoryItem(id, farmerName, location, storyText, storyToEdit?.timestamp ?: System.currentTimeMillis()))
+                },
+                colors = ButtonDefaults.buttonColors(containerColor = AdminGreen)
+            ) {
+                Text("Save Story", color = Color.White)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("Cancel") }
+        }
+    )
+}
+
+@Composable
+private fun AdminQuizCard(quiz: QuizItem, onEdit: () -> Unit, onDelete: () -> Unit) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(12.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+    ) {
+        Column(modifier = Modifier.padding(14.dp)) {
+            Text(text = "❓ ${quiz.question}", fontWeight = FontWeight.Bold, fontSize = 15.sp, color = DarkText)
+            Spacer(modifier = Modifier.height(6.dp))
+            Text(text = "A) ${quiz.optionA}\nB) ${quiz.optionB}\nC) ${quiz.optionC}\nD) ${quiz.optionD}", fontSize = 13.sp, color = MutedText)
+            Spacer(modifier = Modifier.height(8.dp))
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                IconButton(onClick = onEdit) { Icon(Icons.Default.Edit, contentDescription = null, tint = AdminGreen) }
+                IconButton(onClick = onDelete) { Icon(Icons.Default.Delete, contentDescription = null, tint = Color.Red) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AdminSuccessStoryCard(story: SuccessStoryItem, onEdit: () -> Unit, onDelete: () -> Unit) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(12.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+    ) {
+        Column(modifier = Modifier.padding(14.dp)) {
+            Text(text = "🌟 ${story.farmerName} (${story.location})", fontWeight = FontWeight.Bold, fontSize = 15.sp, color = DarkText)
+            Spacer(modifier = Modifier.height(6.dp))
+            Text(text = story.storyText, fontSize = 13.sp, color = MutedText)
+            Spacer(modifier = Modifier.height(8.dp))
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                IconButton(onClick = onEdit) { Icon(Icons.Default.Edit, contentDescription = null, tint = AdminGreen) }
+                IconButton(onClick = onDelete) { Icon(Icons.Default.Delete, contentDescription = null, tint = Color.Red) }
+            }
+        }
+    }
 }

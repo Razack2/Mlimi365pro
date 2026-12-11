@@ -55,6 +55,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.mlimi365.model.FirebaseAuthRepository
+import com.example.mlimi365.model.OfflineFarmingRepository
 import com.example.mlimi365.utils.LanguageManager
 import java.util.Calendar
 
@@ -221,6 +222,14 @@ fun HomeScreen(
             RecommendedCrops(
                 onCropClick = onCropClick
             )
+
+            Spacer(modifier = Modifier.height(20.dp))
+
+            HomeQuizCard()
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            HomeSuccessStoriesSection()
 
             Spacer(modifier = Modifier.height(20.dp))
 
@@ -832,5 +841,109 @@ private fun getCurrentFarmingPeriod(context: Context): FarmingPeriod {
             dateRange = "Aug – Oct",
             emoji = "☀️"
         )
+    }
+}
+
+@Composable
+fun HomeQuizCard() {
+    val quizzes = OfflineFarmingRepository.quizzes
+    if (quizzes.isEmpty()) return
+    val quiz = quizzes.first()
+
+    var selectedOption by remember { mutableStateOf<Int?>(null) }
+    var showResult by remember { mutableStateOf(false) }
+
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = LightGreen),
+        border = BorderStroke(1.dp, HomeGreen)
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("💡", fontSize = 18.sp)
+                Spacer(modifier = Modifier.width(6.dp))
+                Text("Farming Quiz of the Day", fontWeight = FontWeight.Bold, fontSize = 15.sp, color = HomeGreen)
+            }
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(quiz.question, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = DarkText)
+            Spacer(modifier = Modifier.height(10.dp))
+
+            val options = listOf(quiz.optionA, quiz.optionB, quiz.optionC, quiz.optionD)
+            options.forEachIndexed { index, option ->
+                val isSelected = selectedOption == index
+                val isCorrect = index == quiz.correctAnswerIndex
+                val bgColor = when {
+                    showResult && isCorrect -> Color(0xFFD1FAE5)
+                    showResult && isSelected -> Color(0xFFFEE2E2)
+                    else -> Color.White
+                }
+                val borderColor = when {
+                    showResult && isCorrect -> Color(0xFF059669)
+                    showResult && isSelected -> Color(0xFFDC2626)
+                    else -> Color(0xFFCBD5E1)
+                }
+
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 4.dp)
+                        .clickable {
+                            if (!showResult) {
+                                selectedOption = index
+                                showResult = true
+                            }
+                        },
+                    shape = RoundedCornerShape(10.dp),
+                    colors = CardDefaults.cardColors(containerColor = bgColor),
+                    border = BorderStroke(1.dp, borderColor)
+                ) {
+                    Text(
+                        text = "${('A' + index)}) $option",
+                        modifier = Modifier.padding(10.dp),
+                        fontSize = 13.sp,
+                        color = DarkText,
+                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
+                    )
+                }
+            }
+
+            if (showResult) {
+                Spacer(modifier = Modifier.height(8.dp))
+                val correct = selectedOption == quiz.correctAnswerIndex
+                Text(
+                    text = if (correct) "✅ Correct! Great job." else "❌ Incorrect. ${quiz.explanation}",
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = if (correct) Color(0xFF047857) else Color(0xFFB91C1C)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun HomeSuccessStoriesSection() {
+    val stories = OfflineFarmingRepository.successStories
+    if (stories.isEmpty()) return
+    val story = stories.first()
+
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = Color(0xFFFEF3C7)),
+        border = BorderStroke(1.dp, Color(0xFFF59E0B))
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("🌟", fontSize = 18.sp)
+                Spacer(modifier = Modifier.width(6.dp))
+                Text("Farmer Success Story", fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Color(0xFF92400E))
+            }
+            Spacer(modifier = Modifier.height(8.dp))
+            Text("\"${story.storyText}\"", fontStyle = androidx.compose.ui.text.font.FontStyle.Italic, fontSize = 13.sp, color = Color(0xFF78350F))
+            Spacer(modifier = Modifier.height(6.dp))
+            Text(text = "— ${story.farmerName}, ${story.location}", fontWeight = FontWeight.Bold, fontSize = 12.sp, color = Color(0xFFB45309))
+        }
     }
 }

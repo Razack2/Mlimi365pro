@@ -667,7 +667,110 @@ object OfflineFarmingRepository {
             e.printStackTrace()
         }
     }
+
+    val quizzes: MutableList<QuizItem> = mutableListOf(
+        QuizItem(
+            id = "quiz_1",
+            question = "When is the best time to apply top-dressing fertilizer (Urea) to maize?",
+            optionA = "At planting time with seed",
+            optionB = "When maize is knee-high (4-6 weeks)",
+            optionC = "Right after harvesting",
+            optionD = "During the dry season",
+            correctAnswerIndex = 1,
+            explanation = "Urea top-dressing is best applied when maize is knee-high (4-6 weeks) when roots can efficiently absorb nitrogen."
+        )
+    )
+
+    val successStories: MutableList<SuccessStoryItem> = mutableListOf(
+        SuccessStoryItem(
+            id = "story_1",
+            farmerName = "John Banda",
+            location = "Lilongwe District",
+            storyText = "By following timely planting in November and proper fertilizer placement, my maize yield doubled from 15 bags to 32 bags per acre!"
+        )
+    )
+
+    fun addOrUpdateQuiz(quiz: QuizItem) {
+        val index = quizzes.indexOfFirst { it.id == quiz.id }
+        if (index >= 0) quizzes[index] = quiz else quizzes.add(0, quiz)
+        try {
+            com.google.firebase.firestore.FirebaseFirestore.getInstance()
+                .collection("quizzes").document(quiz.id).set(quiz)
+        } catch (e: Exception) {}
+    }
+
+    fun removeQuiz(id: String) {
+        quizzes.removeAll { it.id == id }
+        try {
+            com.google.firebase.firestore.FirebaseFirestore.getInstance()
+                .collection("quizzes").document(id).delete()
+        } catch (e: Exception) {}
+    }
+
+    fun addOrUpdateSuccessStory(story: SuccessStoryItem) {
+        val index = successStories.indexOfFirst { it.id == story.id }
+        if (index >= 0) successStories[index] = story else successStories.add(0, story)
+        try {
+            com.google.firebase.firestore.FirebaseFirestore.getInstance()
+                .collection("success_stories").document(story.id).set(story)
+        } catch (e: Exception) {}
+    }
+
+    fun removeSuccessStory(id: String) {
+        successStories.removeAll { it.id == id }
+        try {
+            com.google.firebase.firestore.FirebaseFirestore.getInstance()
+                .collection("success_stories").document(id).delete()
+        } catch (e: Exception) {}
+    }
+
+    fun fetchCommunityContentFromFirestore(onLoaded: () -> Unit = {}) {
+        try {
+            val db = com.google.firebase.firestore.FirebaseFirestore.getInstance()
+            db.collection("quizzes").get().addOnSuccessListener { snapshot ->
+                if (!snapshot.isEmpty) {
+                    quizzes.clear()
+                    for (doc in snapshot.documents) {
+                        val q = doc.toObject(QuizItem::class.java)
+                        if (q != null) quizzes.add(q)
+                    }
+                }
+                onLoaded()
+            }.addOnFailureListener { onLoaded() }
+            db.collection("success_stories").get().addOnSuccessListener { snapshot ->
+                if (!snapshot.isEmpty) {
+                    successStories.clear()
+                    for (doc in snapshot.documents) {
+                        val s = doc.toObject(SuccessStoryItem::class.java)
+                        if (s != null) successStories.add(s)
+                    }
+                }
+                onLoaded()
+            }.addOnFailureListener { onLoaded() }
+        } catch (e: Exception) {
+            onLoaded()
+        }
+    }
 }
+
+data class QuizItem(
+    val id: String = "",
+    val question: String = "",
+    val optionA: String = "",
+    val optionB: String = "",
+    val optionC: String = "",
+    val optionD: String = "",
+    val correctAnswerIndex: Int = 0,
+    val explanation: String = ""
+)
+
+data class SuccessStoryItem(
+    val id: String = "",
+    val farmerName: String = "",
+    val location: String = "",
+    val storyText: String = "",
+    val timestamp: Long = System.currentTimeMillis()
+)
 
 data class FarmingVideo(
     val id: String,
